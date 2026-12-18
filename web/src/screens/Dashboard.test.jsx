@@ -6,7 +6,10 @@ import Dashboard from './Dashboard'
 import { clearProgress } from '../lib/storage'
 import { addLocalAttempt, clearExamStorage } from '../lib/examStorage'
 import { BANK_VERSION } from '../lib/examEngine'
-import { PAPERS } from '../data/papers.generated'
+import { PAPERS_BY_EXAM } from '../data/papers.generated'
+import { ExamProvider } from '../exams/ExamContext'
+
+const PAPERS = PAPERS_BY_EXAM['ccar-f']
 
 const wrap = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>)
 
@@ -115,5 +118,21 @@ describe('Dashboard', () => {
     )
     await userEvent.click(screen.getByRole('button', { name: /Context Management & Reliability/ }))
     expect(screen.getByText('Deep dive screen')).toBeInTheDocument()
+  })
+
+  it('follows the selected exam: CCAR-P has seven deep dives and no mock papers yet', () => {
+    render(<ExamProvider initialExamId="ccar-p"><MemoryRouter><Dashboard /></MemoryRouter></ExamProvider>)
+    expect(screen.getAllByText(/Claude Certified Architect – Professional/).length).toBeGreaterThan(0)
+    for (let n = 1; n <= 7; n++) {
+      expect(screen.getByRole('button', { name: new RegExp(`D${n} .* deep dive`) })).toBeInTheDocument()
+    }
+    expect(screen.getByText(/Mock papers for CCAR-P are coming/)).toBeInTheDocument()
+    expect(screen.queryByText('Not sat')).not.toBeInTheDocument()
+  })
+
+  it('ignores CCAR-F attempts when CCAR-P is selected', () => {
+    addLocalAttempt(v2Attempt('p1', 800))
+    render(<ExamProvider initialExamId="ccar-p"><MemoryRouter><Dashboard /></MemoryRouter></ExamProvider>)
+    expect(screen.getByText('No mock yet')).toBeInTheDocument()
   })
 })

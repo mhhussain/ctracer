@@ -545,3 +545,8 @@ button.pe-mode { text-align: left; font: inherit; color: inherit; cursor: pointe
 @media (max-width: 820px) {
   .pe-scen-cols { grid-template-columns: 1fr; }
 }
+
+/* ---- multi-exam: papers still being written, an attempt of another exam ---- */
+.pe-coming { margin-top: 16px; }
+.pe-coming-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+.pe-elsewhere { margin-bottom: 14px; }

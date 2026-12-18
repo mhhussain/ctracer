@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { CERT, EXAM_DAY_CHECKLIST } from '../data/index'
-import { EXAM_FACTS, SCENARIO_ARCHETYPES } from '../data/curriculum'
+import { useExam } from '../exams/ExamContext'
 import Checkbox from '../components/Checkbox'
 import Card from '../components/Card'
 import { useProgress } from '../hooks/useProgress'
@@ -13,6 +12,8 @@ export default function ExamDayChecklist() {
   const navigate = useNavigate()
   const { progress, toggleExamDay } = useProgress()
   const exam = useExamStats()
+  const { content, blueprint } = useExam()
+  const { CERT, EXAM_DAY_CHECKLIST, EXAM_FACTS, SCENARIO_ARCHETYPES } = content
 
   const x1 = exam.allPapersSat
   const x2 = exam.passedTimed
@@ -43,15 +44,15 @@ export default function ExamDayChecklist() {
           <div className="exam-meta">
             <div className="exam-meta-cell">
               <div className="emc-l">Duration</div>
-              <div className="emc-v">120 min</div>
+              <div className="emc-v">{EXAM_FACTS.minutes} min</div>
             </div>
             <div className="exam-meta-cell">
               <div className="emc-l">Questions</div>
-              <div className="emc-v">60</div>
+              <div className="emc-v">{EXAM_FACTS.items}</div>
             </div>
             <div className="exam-meta-cell">
               <div className="emc-l">Passing</div>
-              <div className="emc-v">720 / 1000</div>
+              <div className="emc-v">{EXAM_FACTS.pass} / {blueprint.scale[1]}</div>
             </div>
             <div className="exam-meta-cell">
               <div className="emc-l">Reference</div>
@@ -99,30 +100,34 @@ export default function ExamDayChecklist() {
         <Card className="exam-expect">
           <h3>What to expect</h3>
           <ul className="expect-list">
-            <li>
-              Questions are scenario-based: each sitting uses 4 of the {SCENARIO_ARCHETYPES.length} scenario
-              types, with several questions on each
-            </li>
+            {SCENARIO_ARCHETYPES.length > 0 && (
+              <li>
+                Questions are scenario-based: each sitting uses {blueprint.scenariosPerPaper} of the{' '}
+                {SCENARIO_ARCHETYPES.length} scenario types, with several questions on each
+              </li>
+            )}
             <li>
               Two item types: single answer, and multiple response where the item states how many options
               to pick
             </li>
             <li>{EXAM_FACTS.items} items in {EXAM_FACTS.minutes} minutes</li>
             <li>
-              Scaled score from 100 to 1,000; you need {EXAM_FACTS.pass} to pass, and results show percent
-              correct per domain
+              Scaled score from {blueprint.scale[0]} to {blueprint.scale[1].toLocaleString('en-US')}; you need{' '}
+              {EXAM_FACTS.pass} to pass, and results show percent correct per domain
             </li>
             <li>No reference materials allowed — review Key Concepts beforehand</li>
           </ul>
           <div className="expect-foot">
-            <a
-              className="primary-btn"
-              href={CERT.registerUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Register at Skilljar ↗
-            </a>
+            {CERT.registerUrl && (
+              <a
+                className="primary-btn"
+                href={CERT.registerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Register at Skilljar ↗
+              </a>
+            )}
             <button className="ghost-btn" onClick={() => navigate('/concepts')}>
               Open quick reference →
             </button>

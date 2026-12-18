@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { ARCHETYPES } from '../../lib/examEngine';
 
 // The case study a group of questions is built on. Collapsible so the
-// question stays in view on small screens.
-export default function ScenarioPanel({ scenario, index, count, defaultOpen = true }) {
+// question stays in view on small screens. Standalone items have no scenario: nothing renders.
+// archetypes is the exam blueprint's map (null for exams without published archetypes).
+export default function ScenarioPanel({ scenario, index, count, archetypes = null, defaultOpen = true }) {
   const [open, setOpen] = useState(defaultOpen);
   if (!scenario) return null;
-  const arche = ARCHETYPES[scenario.archetype];
+  const arche = archetypes?.[scenario.archetype];
   return (
     <section className={`pe-scen ${open ? "is-open" : ""}`} aria-label="Scenario">
       <button className="pe-scen-head" onClick={() => setOpen((v) => !v)} aria-expanded={open}>

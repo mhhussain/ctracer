@@ -85,3 +85,29 @@ describe('ResultsReview: attempts from the old bank', () => {
     expect(screen.getByText(/Question breakdown unavailable/i)).toBeInTheDocument()
   })
 })
+
+describe('ResultsReview: a CCAR-P attempt', () => {
+  it('reads domains and task titles from the attempt exam, with no scenario section', () => {
+    const perDomainP = Object.fromEntries(['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7'].map((d) => [d, { correct: 0, total: 0 }]))
+    perDomainP.d6 = { correct: 1, total: 1 }
+    const attempt = {
+      mode: 'practice', bankVersion: 2, examId: 'ccar-p', paperId: 'ccar-p-p1', paperTitle: 'Mock exam 1',
+      scenarios: [],
+      score: {
+        bankVersion: 2, correct: 1, total: 1, pct: 100, scaled: 70, pass: false, perDomain: perDomainP,
+        points: { d1: 0, d2: 0, d3: 0, d4: 0, d5: 0, d6: 70, d7: 0 }, perScenario: {},
+      },
+      answers: { 0: [1] }, flags: {},
+      instances: [
+        { qid: 'ccar-p-p1-q01', scenarioId: null, domain: 'd6', task: '6.2', type: 'single', select: 1,
+          situation: 'Standalone case.', prompt: 'Which record?', explanation: 'Because.',
+          opts: [0, 1, 2, 3].map((i) => ({ text: `O${i}`, why: `W${i}`, correct: i === 1 })) },
+      ],
+    }
+    render(<ResultsReview attempt={attempt} {...props} />)
+    expect(document.querySelectorAll('.pe-points tbody tr')).toHaveLength(8) // 7 domains + total
+    expect(screen.getByText(/Task 6\.2 · Architecture decision records/)).toBeInTheDocument()
+    expect(screen.queryByText(/^Scenario:/)).not.toBeInTheDocument()
+    expect(screen.getByText('Standalone case.')).toBeInTheDocument()
+  })
+})

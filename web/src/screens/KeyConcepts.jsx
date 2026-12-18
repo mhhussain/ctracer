@@ -1,16 +1,18 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { REFERENCE, ANTI_PATTERNS_ALL, DOMAINS } from "../data/index.js";
-import { GLOSSARY, DECISION_RULES, EXAM_TRAPS } from "../data/curriculum.js";
+import { useExam } from "../exams/ExamContext";
 import Card from '../components/Card';
 import DomainTag from '../components/DomainTag';
 
-const DOMAIN_MAP = Object.fromEntries(DOMAINS.map((d) => [d.id, d]));
-const DOMAIN_ORDER = Object.fromEntries(DOMAINS.map((d, i) => [d.id, i]));
 // Glossary sorted by domain (guide order), keeping the authored order inside each domain.
-const GLOSSARY_SORTED = GLOSSARY
-  .map((g, i) => ({ ...g, i }))
-  .sort((a, b) => (DOMAIN_ORDER[a.domain] - DOMAIN_ORDER[b.domain]) || (a.i - b.i));
+function sortGlossary(GLOSSARY, DOMAINS) {
+  const order = Object.fromEntries(DOMAINS.map((d, i) => [d.id, i]));
+  return GLOSSARY
+    .map((g, i) => ({ ...g, i }))
+    .sort((a, b) => (order[a.domain] - order[b.domain]) || (a.i - b.i));
+}
+
+const pad2 = (n) => String(n).padStart(2, "0");
 
 function PatternIcon({ name }) {
   if (name === "Parallelization") {
@@ -73,6 +75,10 @@ function PatternIcon({ name }) {
 }
 
 export default function KeyConcepts() {
+  const { content } = useExam();
+  const { REFERENCE, ANTI_PATTERNS_ALL, DOMAINS, GLOSSARY, DECISION_RULES, EXAM_TRAPS } = content;
+  const DOMAIN_MAP = useMemo(() => Object.fromEntries(DOMAINS.map((d) => [d.id, d])), [DOMAINS]);
+  const GLOSSARY_SORTED = useMemo(() => sortGlossary(GLOSSARY, DOMAINS), [GLOSSARY, DOMAINS]);
   const [params, setParams] = useSearchParams();
   const domainParam = params.get("domain");
   const filter = DOMAIN_MAP[domainParam] ? domainParam : "all";
@@ -92,9 +98,10 @@ export default function KeyConcepts() {
         (filter === "all" || g.domain === filter) &&
         (!q || g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q)),
     );
-  }, [filter, query]);
+  }, [filter, query, GLOSSARY_SORTED]);
 
   const ruleDomains = filter === "all" ? DOMAINS : [DOMAIN_MAP[filter]];
+  const hasRules = DOMAINS.some((d) => (DECISION_RULES[d.id] ?? []).length || (EXAM_TRAPS[d.id] ?? []).length);
 
   return (
     <div className="screen ref-screen">
@@ -135,7 +142,9 @@ export default function KeyConcepts() {
             </button>
           ))}
         </div>
-        {terms.length === 0 ? (
+        {GLOSSARY.length === 0 ? (
+          <p className="muted-sm">The glossary for this exam is being written.</p>
+        ) : terms.length === 0 ? (
           <p className="muted-sm">No terms match “{query}”.</p>
         ) : (
           <dl className="lr-gloss-grid">
@@ -153,6 +162,7 @@ export default function KeyConcepts() {
       </Card>
 
       {/* Decision rules + traps, following the same domain filter */}
+      {hasRules && (
       <div className="lr-two lr-gap-b">
         <Card className="lr-card">
           <h3>Decision rules</h3>
@@ -195,9 +205,29 @@ export default function KeyConcepts() {
           ))}
         </Card>
       </div>
+      )}
 
       <div className="ref-grid">
+        {/* Exams without the CCAR-F reference cards list generic sections. */}
+        {(REFERENCE.sections ?? []).map((sec, si) => (
+          <Card key={sec.title} className="ref-card ref-generic">
+            <div className="ref-card-head">
+              <span className="ref-num">{pad2(si + 1)}</span>
+              <h3>{sec.title}</h3>
+            </div>
+            <dl className="ref-dl">
+              {sec.rows.map(({ k, v }) => (
+                <div key={k} className="ref-dl-row">
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
+        ))}
+
         {/* Card 01 — API essentials */}
+        {REFERENCE.api && (
         <Card className="ref-card ref-api">
           <div className="ref-card-head">
             <span className="ref-num">01</span>
@@ -212,8 +242,10 @@ export default function KeyConcepts() {
             ))}
           </dl>
         </Card>
+        )}
 
         {/* Card 02 — Model comparison */}
+        {REFERENCE.models && (
         <Card className="ref-card ref-models">
           <div className="ref-card-head">
             <span className="ref-num">02</span>
@@ -240,8 +272,10 @@ export default function KeyConcepts() {
             </tbody>
           </table>
         </Card>
+        )}
 
         {/* Card 03 — MCP primitives */}
+        {REFERENCE.mcp && (
         <Card className="ref-card ref-mcp">
           <div className="ref-card-head">
             <span className="ref-num">03</span>
@@ -257,8 +291,10 @@ export default function KeyConcepts() {
             ))}
           </div>
         </Card>
+        )}
 
         {/* Card 04 — Claude Code hierarchy */}
+        {REFERENCE.claudeCode && (
         <Card className="ref-card ref-cc">
           <div className="ref-card-head">
             <span className="ref-num">04</span>
@@ -295,8 +331,10 @@ export default function KeyConcepts() {
             </div>
           </div>
         </Card>
+        )}
 
         {/* Card 05 — Agentic patterns */}
+        {REFERENCE.patterns && (
         <Card className="ref-card ref-patt">
           <div className="ref-card-head">
             <span className="ref-num">05</span>
@@ -312,8 +350,10 @@ export default function KeyConcepts() {
             ))}
           </div>
         </Card>
+        )}
 
         {/* Card 06 — Anti-patterns */}
+        {ANTI_PATTERNS_ALL.length > 0 && (
         <Card className="ref-card ref-anti">
           <div className="ref-card-head">
             <span className="ref-num">06</span>
@@ -325,6 +365,7 @@ export default function KeyConcepts() {
             ))}
           </ul>
         </Card>
+        )}
       </div>
     </div>
   );

@@ -1,10 +1,8 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { DOMAINS } from '../data/index'
-import { TASK_CONTENT, DECISION_RULES, EXAM_TRAPS } from '../data/curriculum'
+import { useExam } from '../exams/ExamContext'
 
-function TaskStatement({ id, color, open, onToggle }) {
-  const t = TASK_CONTENT[id]
+function TaskStatement({ task: t, id, color, open, onToggle }) {
   if (!t) return null
   return (
     <div className={`card lr-task${open ? ' is-open' : ''}`}>
@@ -22,26 +20,35 @@ function TaskStatement({ id, color, open, onToggle }) {
       <p className="lr-task-summary">{t.summary}</p>
       {open && (
         <div className="lr-task-body" id={`ts-${id}`}>
-          <div>
-            <div className="col-head">Key rules</div>
-            <ul className="topic-list">
-              {t.keyRules.map((r) => <li key={r}>{r}</li>)}
-            </ul>
-          </div>
-          <div>
-            <div className="col-head">Anti-patterns</div>
-            <ul className="anti-list">
-              {t.antiPatterns.map((ap) => (
-                <li key={ap}><span className="anti-x">✕</span>{ap}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="lr-task-tips">
-            <div className="col-head">Exam tips</div>
-            <ul className="lr-tip-list">
-              {t.examTips.map((tip) => <li key={tip}>{tip}</li>)}
-            </ul>
-          </div>
+          {t.keyRules.length > 0 && (
+            <div>
+              <div className="col-head">Key rules</div>
+              <ul className="topic-list">
+                {t.keyRules.map((r) => <li key={r}>{r}</li>)}
+              </ul>
+            </div>
+          )}
+          {t.antiPatterns.length > 0 && (
+            <div>
+              <div className="col-head">Anti-patterns</div>
+              <ul className="anti-list">
+                {t.antiPatterns.map((ap) => (
+                  <li key={ap}><span className="anti-x">✕</span>{ap}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {t.examTips.length > 0 && (
+            <div className="lr-task-tips">
+              <div className="col-head">Exam tips</div>
+              <ul className="lr-tip-list">
+                {t.examTips.map((tip) => <li key={tip}>{tip}</li>)}
+              </ul>
+            </div>
+          )}
+          {!t.keyRules.length && !t.antiPatterns.length && !t.examTips.length && (
+            <p className="muted-sm">Rules, traps and tips for this task statement are being written.</p>
+          )}
         </div>
       )}
     </div>
@@ -51,6 +58,8 @@ function TaskStatement({ id, color, open, onToggle }) {
 export default function DomainDeepDive() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { content } = useExam()
+  const { DOMAINS, TASK_CONTENT, DECISION_RULES, EXAM_TRAPS } = content
 
   const domain = DOMAINS.find(d => d.id === id) ?? DOMAINS[0]
   const idx = DOMAINS.findIndex(d => d.id === domain.id)
@@ -129,6 +138,7 @@ export default function DomainDeepDive() {
             <TaskStatement
               key={tid}
               id={tid}
+              task={TASK_CONTENT[tid]}
               color={domain.color}
               open={openIds.includes(tid)}
               onToggle={() => toggle(tid)}
@@ -138,6 +148,7 @@ export default function DomainDeepDive() {
       </section>
 
       {/* 3. Decision rules + traps */}
+      {(rules.length > 0 || traps.length > 0) && (
       <div className="lr-two lr-gap-b">
         <div className="card lr-card">
           <h3>Decision rules</h3>
@@ -169,17 +180,20 @@ export default function DomainDeepDive() {
           </ul>
         </div>
       </div>
+      )}
 
       {/* 4. Build + where to study */}
       <div className="dom-grid">
-        <div className="card dom-build">
-          <h3>What to build</h3>
-          <ol className="build-list">
-            {domain.build.map((b, i) => (
-              <li key={i}>{b}</li>
-            ))}
-          </ol>
-        </div>
+        {domain.build.length > 0 && (
+          <div className="card dom-build">
+            <h3>What to build</h3>
+            <ol className="build-list">
+              {domain.build.map((b, i) => (
+                <li key={i}>{b}</li>
+              ))}
+            </ol>
+          </div>
+        )}
 
         <div className="card dom-links">
           <h3>Where to study</h3>

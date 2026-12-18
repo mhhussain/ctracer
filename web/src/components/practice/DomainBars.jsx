@@ -1,9 +1,11 @@
-import { DOMAINS } from '../../data/index';
+import { useExam } from '../../exams/ExamContext';
 
-export default function DomainBars({ perDomain, compact = false }) {
+// domains defaults to the selected exam's; pass the attempt's exam domains when they may differ.
+export default function DomainBars({ perDomain, compact = false, domains }) {
+  const { content } = useExam();
   return (
     <div className={`pe-dbars ${compact ? "is-compact" : ""}`}>
-      {DOMAINS.map((d) => {
+      {(domains ?? content.DOMAINS).map((d) => {
         const r = perDomain[d.id] || { correct: 0, total: 0 };
         const pct = r.total ? Math.round((r.correct / r.total) * 100) : 0;
         return (

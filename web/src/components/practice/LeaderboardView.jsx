@@ -3,7 +3,7 @@ export function fmtDate2(iso) {
   catch { return iso; }
 }
 
-export default function LeaderboardView({ board, you, yourBest, onOpenPost, onUnpost }) {
+export default function LeaderboardView({ board, you, yourBest, examCode, onOpenPost, onUnpost }) {
   const yourRank = yourBest != null
     ? board.filter((e) => e.score > yourBest).length + 1
     : null;
@@ -44,7 +44,7 @@ export default function LeaderboardView({ board, you, yourBest, onOpenPost, onUn
 
       <div className="card pe-lb-table">
         <div className="card-head">
-          <h3>Global leaderboard</h3>
+          <h3>{examCode ? `${examCode} leaderboard` : "Global leaderboard"}</h3>
           <span className="muted-xs">Best timed score per user</span>
         </div>
         {board.length === 0 ? (

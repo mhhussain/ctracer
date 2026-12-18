@@ -4,7 +4,7 @@ import { useProgress } from '../hooks/useProgress'
 import { useExamStats } from '../hooks/useExamStats'
 import { useAuth } from '../hooks/useAuth'
 import ProgressBar from './ProgressBar'
-import { DOMAINS } from '../data/index'
+import { useExam } from '../exams/ExamContext'
 
 const GENERAL_ITEMS = [
   { to: '/', label: 'Dashboard', glyph: '◉', end: true },
@@ -40,6 +40,8 @@ export default function Sidebar({ isOpen = false, onClose = () => {} }) {
   const { progress } = useProgress()
   const exam = useExamStats()
   const { user } = useAuth()
+  const { examId, setExamId, exams, content } = useExam()
+  const { CERT, DOMAINS } = content
   const mockPct = exam.papersTotal > 0 ? Math.round((exam.papersSat / exam.papersTotal) * 100) : 0
 
   return (
@@ -60,7 +62,17 @@ export default function Sidebar({ isOpen = false, onClose = () => {} }) {
         </div>
         <div className="sb-brand-text">
           <div className="sb-brand-1">Exam Prep</div>
-          <div className="sb-brand-2">Claude Certified Architect – Foundations</div>
+          <div className="sb-brand-2">{CERT.name}</div>
+          <select
+            className="sb-exam-select"
+            aria-label="Certification exam"
+            value={examId}
+            onChange={(e) => setExamId(e.target.value)}
+          >
+            {exams.map((b) => (
+              <option key={b.examId} value={b.examId}>{b.code} · {b.short}</option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -126,7 +138,11 @@ export default function Sidebar({ isOpen = false, onClose = () => {} }) {
         <ProgressBar value={mockPct} color="accent" height={4} />
         {progress.examDate && <SidebarExamBar examDate={progress.examDate} />}
         <div className="sb-foot-meta">
-          <span>{exam.bestScaled != null ? `Best ${exam.bestScaled} / 1000` : 'No mock sat yet'}</span>
+          <span>
+            {exam.bestScaled != null
+              ? `Best ${exam.bestScaled} / 1000`
+              : exam.papersTotal ? 'No mock sat yet' : 'Mock papers coming'}
+          </span>
         </div>
         <button
           className="sidebar-theme-btn"

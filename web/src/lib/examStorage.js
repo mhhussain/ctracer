@@ -76,19 +76,24 @@ export function clearActive() {
   localStorage.removeItem(ACTIVE_KEY)
 }
 
-// ---- posted leaderboard entry: local in Part A (Firestore in Part B) ----
-export function loadPosted() {
-  return readJSON(POSTED_KEY, null)
+// ---- posted leaderboard entry, per exam (CCAR-F keeps the original key) ----
+const DEFAULT_EXAM = 'ccar-f'
+const postedKey = (examId = DEFAULT_EXAM) => (examId === DEFAULT_EXAM ? POSTED_KEY : `${POSTED_KEY}:${examId}`)
+export function loadPosted(examId) {
+  return readJSON(postedKey(examId), null)
 }
-export function savePosted(entry) {
-  writeJSON(POSTED_KEY, entry)
+export function savePosted(entry, examId) {
+  writeJSON(postedKey(examId), entry)
 }
-export function clearPosted() {
-  localStorage.removeItem(POSTED_KEY)
+export function clearPosted(examId) {
+  localStorage.removeItem(postedKey(examId))
 }
 
 export function clearExamStorage() {
   localStorage.removeItem(ATTEMPTS_KEY)
   localStorage.removeItem(ACTIVE_KEY)
-  localStorage.removeItem(POSTED_KEY)
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const k = localStorage.key(i)
+    if (k === POSTED_KEY || k?.startsWith(`${POSTED_KEY}:`)) localStorage.removeItem(k)
+  }
 }

@@ -1,8 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useProgress } from '../hooks/useProgress'
 import { useExamStats } from '../hooks/useExamStats'
-import { CERT, DOMAINS } from '../data/index'
-import { PAPERS } from '../data/papers.generated'
+import { useExam } from '../exams/ExamContext'
 import Card from '../components/Card'
 import ProgressBar from '../components/ProgressBar'
 import DomainTag from '../components/DomainTag'
@@ -28,17 +27,22 @@ function RingProgress({ pct }) {
   )
 }
 
-const STUDY_LINKS = [
-  { to: '/blueprint', label: 'Exam Blueprint', meta: 'domains · scenarios' },
-  ...DOMAINS.map((d) => ({ to: `/domain/${d.id}`, label: `D${d.num} ${d.short} deep dive`, meta: `${d.weight}%` })),
-  { to: '/concepts', label: 'Key Concepts', meta: 'glossary · reference' },
-]
+function studyLinks(DOMAINS, hasScenarios) {
+  return [
+    { to: '/blueprint', label: 'Exam Blueprint', meta: hasScenarios ? 'domains · scenarios' : 'domains · scoring' },
+    ...DOMAINS.map((d) => ({ to: `/domain/${d.id}`, label: `D${d.num} ${d.short} deep dive`, meta: `${d.weight}%` })),
+    { to: '/concepts', label: 'Key Concepts', meta: 'glossary · reference' },
+  ]
+}
 
 export default function Dashboard() {
   const navigate = useNavigate()
   const { progress, loading } = useProgress()
   const exam = useExamStats()
+  const { content, papers: PAPERS } = useExam()
+  const { CERT, DOMAINS, SCENARIO_ARCHETYPES } = content
   if (loading) return null
+  const STUDY_LINKS = studyLinks(DOMAINS, SCENARIO_ARCHETYPES.length > 0)
 
   const hasMock = exam.bestScaled != null
   const ringPct = hasMock ? Math.round((exam.bestScaled / SCALE_MAX) * 100) : 0
@@ -71,7 +75,7 @@ export default function Dashboard() {
             <div className="hero-tags">
               <Pill tone="accent">Exam code {CERT.code}</Pill>
               <Pill tone="neutral" dim>Pearson VUE · proctored · no docs allowed</Pill>
-              <Pill tone="neutral" dim>Register via Anthropic Partner Academy</Pill>
+              {CERT.registerUrl && <Pill tone="neutral" dim>Register via Anthropic Partner Academy</Pill>}
             </div>
           </div>
           <div className="hero-r">
@@ -153,6 +157,9 @@ export default function Dashboard() {
             <Pill tone="accent">{exam.papersSat}/{exam.papersTotal} sat</Pill>
           </div>
           <div className="dash-mock-list">
+            {!PAPERS.length && (
+              <p className="muted-sm">Mock papers for {CERT.code} are coming. Start with the study material below.</p>
+            )}
             {PAPERS.map((p) => {
               const best = exam.bestByPaper[p.id]
               return (
@@ -160,7 +167,7 @@ export default function Dashboard() {
                   <span className="dash-mock-l">
                     <span className="dash-mock-name">{p.title}</span>
                     <span className="dash-mock-sub">
-                      {p.scenarios.length} scenarios · {p.questionCount} questions
+                      {p.scenarios.length ? `${p.scenarios.length} scenarios · ` : ''}{p.questionCount} questions
                     </span>
                   </span>
                   {best ? (

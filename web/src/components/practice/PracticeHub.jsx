@@ -1,9 +1,13 @@
 import { useState } from 'react';
-import { PASS_SCALED, DURATION_MIN, ARCHETYPES } from '../../lib/examEngine';
 import DomainBars from './DomainBars';
 
-export default function PracticeHub({ stats, papers, bestByPaper = {}, signedIn, timedNeedsSignIn = true, preview = false, onStart, onSignIn, onGoto }) {
+const COUNT_WORD = { 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six" };
+
+export default function PracticeHub({ stats, blueprint, papers, bestByPaper = {}, signedIn, timedNeedsSignIn = true, preview = false, onStart, onSignIn, onGoto }) {
   const [mode, setMode] = useState("practice");
+  const { items, minutes, pass, scale, archetypes, scenariosPerPaper } = blueprint;
+  const scenWord = scenariosPerPaper ? (COUNT_WORD[scenariosPerPaper] ?? scenariosPerPaper) : null;
+  const paperShape = scenWord ? `${scenWord} scenarios, ${items} questions` : `${items} questions`;
   const hasHistory = stats.attempts > 0;
   const locked = mode === "timed" && timedNeedsSignIn && !signedIn;
 
@@ -27,12 +31,12 @@ export default function PracticeHub({ stats, papers, bestByPaper = {}, signedIn,
             {timedNeedsSignIn && !signedIn ? <span className="pe-lock">🔒 Sign-in required</span> : <span className="pe-mode-badge">{preview ? "Scored in browser" : "Leaderboard eligible"}</span>}
           </div>
           <p className="pe-mode-desc">
-            One full paper: four scenarios, 60 questions and a {DURATION_MIN}-minute countdown, with no feedback until you submit. Closest to the real exam.
+            One full paper: {paperShape} and a {minutes}-minute countdown, with no feedback until you submit. Closest to the real exam.
           </p>
           <ul className="pe-mode-facts">
-            <li><span>60</span> questions</li>
-            <li><span>{DURATION_MIN}</span> minutes</li>
-            <li><span>{PASS_SCALED}</span> / 1000 to pass</li>
+            <li><span>{items}</span> questions</li>
+            <li><span>{minutes}</span> minutes</li>
+            <li><span>{pass}</span> / {scale[1]} to pass</li>
           </ul>
         </button>
 
@@ -50,7 +54,7 @@ export default function PracticeHub({ stats, papers, bestByPaper = {}, signedIn,
             The same papers, untimed. After each answer you see why every option is right or wrong, plus notes where current docs differ from the exam guide.
           </p>
           <ul className="pe-mode-facts">
-            <li><span>60</span> questions</li>
+            <li><span>{items}</span> questions</li>
             <li><span>∞</span> untimed</li>
             <li><span>★</span> instant feedback</li>
           </ul>
@@ -60,7 +64,9 @@ export default function PracticeHub({ stats, papers, bestByPaper = {}, signedIn,
       <div className="pe-papers">
         <div className="card-head">
           <h3>Choose a paper</h3>
-          <span className="muted-xs">Each paper has 4 scenarios and follows the official domain weights</span>
+          <span className="muted-xs">
+            {scenWord ? `Each paper has ${scenariosPerPaper} scenarios and follows the official domain weights` : "Each paper follows the official domain weights"}
+          </span>
         </div>
         <div className="pe-paper-grid">
           {papers.map((p) => {
@@ -70,15 +76,17 @@ export default function PracticeHub({ stats, papers, bestByPaper = {}, signedIn,
                 <div className="pe-paper-top">
                   <h4 className="pe-paper-title">{p.title}</h4>
                   {best != null ? (
-                    <span className={`pe-pill ${best >= PASS_SCALED ? "pass" : "fail"}`}>Best {best}</span>
+                    <span className={`pe-pill ${best >= pass ? "pass" : "fail"}`}>Best {best}</span>
                   ) : null}
                 </div>
                 <p className="pe-paper-blurb">{p.blurb}</p>
-                <ul className="pe-paper-scens">
-                  {p.scenarios.map((s) => (
-                    <li key={s.id} title={ARCHETYPES[s.archetype]}>{s.title}</li>
-                  ))}
-                </ul>
+                {p.scenarios.length ? (
+                  <ul className="pe-paper-scens">
+                    {p.scenarios.map((s) => (
+                      <li key={s.id} title={archetypes?.[s.archetype] ?? undefined}>{s.title}</li>
+                    ))}
+                  </ul>
+                ) : null}
                 {locked ? (
                   <button className="ghost-btn-sm pe-paper-cta" onClick={onSignIn}>Sign in to start →</button>
                 ) : (
@@ -106,7 +114,7 @@ export default function PracticeHub({ stats, papers, bestByPaper = {}, signedIn,
             <div className="pe-snap-stats">
               <div className="pe-snap-stat">
                 <div className="pe-snap-v" style={{ color: stats.bestPass ? "var(--ok)" : "var(--text)" }}>{stats.best ?? "—"}</div>
-                <div className="pe-snap-l">Best score / 1000</div>
+                <div className="pe-snap-l">Best score / {scale[1]}</div>
               </div>
               <div className="pe-snap-stat">
                 <div className="pe-snap-v">{stats.attempts}</div>

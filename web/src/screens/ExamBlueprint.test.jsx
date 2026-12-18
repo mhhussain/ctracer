@@ -3,7 +3,9 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import ExamBlueprint from './ExamBlueprint'
-import { DOCS_DRIFT, SCENARIO_ARCHETYPES } from '../data/curriculum'
+import { ExamProvider } from '../exams/ExamContext'
+import { DOCS_DRIFT, SCENARIO_ARCHETYPES } from '../data/exams/ccar-f/content'
+import CCAR_P from '../data/exams/ccar-p/content'
 
 const wrap = () => render(<MemoryRouter><ExamBlueprint /></MemoryRouter>)
 
@@ -52,5 +54,19 @@ describe('ExamBlueprint', () => {
     expect(within(card).getAllByRole('listitem')).toHaveLength(6)
     await userEvent.click(within(card).getByRole('button', { name: /Show all/ }))
     expect(within(card).getAllByRole('listitem')).toHaveLength(DOCS_DRIFT.length)
+  })
+
+  it('renders CCAR-P: seven domains and no scenario types section', () => {
+    render(<ExamProvider initialExamId="ccar-p"><MemoryRouter><ExamBlueprint /></MemoryRouter></ExamProvider>)
+    expect(screen.getByText(CCAR_P.CERT.name)).toBeInTheDocument()
+    const legend = document.querySelectorAll('.legend-row')
+    expect([...legend].map((r) => r.querySelector('.legend-w').textContent))
+      .toEqual(['18%', '13%', '21%', '17%', '16%', '7%', '8%'])
+    expect(document.querySelector('.donut-c-1').textContent).toBe('70')
+    expect(screen.getByText(CCAR_P.TASK_CONTENT['1.1'].title)).toBeInTheDocument()
+    expect(screen.queryByText(/scenario types/)).not.toBeInTheDocument()
+    expect(document.querySelector('.lr-scen-grid')).toBeNull()
+    expect(document.querySelectorAll('.dtag-cyan').length).toBeGreaterThan(0)
+    expect(document.querySelectorAll('.dtag-orange').length).toBeGreaterThan(0)
   })
 })

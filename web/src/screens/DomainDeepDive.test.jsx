@@ -3,7 +3,9 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import DomainDeepDive from './DomainDeepDive'
-import { TASK_CONTENT, DECISION_RULES, EXAM_TRAPS } from '../data/curriculum'
+import { ExamProvider } from '../exams/ExamContext'
+import { TASK_CONTENT, DECISION_RULES, EXAM_TRAPS } from '../data/exams/ccar-f/content'
+import CCAR_P from '../data/exams/ccar-p/content'
 
 const at = (path) =>
   render(
@@ -76,5 +78,22 @@ describe('DomainDeepDive', () => {
   it('falls back to domain 1 for an unknown id', () => {
     at('/domain/zz')
     expect(screen.getByText(TASK_CONTENT['1.1'].title)).toBeInTheDocument()
+  })
+
+  it('shows the selected exam: CCAR-P has seven domains', () => {
+    render(
+      <ExamProvider initialExamId="ccar-p">
+        <MemoryRouter initialEntries={['/domain/d7']}>
+          <Routes>
+            <Route path="/domain/:id" element={<DomainDeepDive />} />
+          </Routes>
+        </MemoryRouter>
+      </ExamProvider>,
+    )
+    expect(screen.getAllByText('Developer Productivity and Operational Enablement').length).toBeGreaterThan(0)
+    expect(screen.getByText('Domain 7 of 7')).toBeInTheDocument()
+    for (const id of ['7.1', '7.2', '7.3']) expect(screen.getByText(CCAR_P.TASK_CONTENT[id].title)).toBeInTheDocument()
+    expect(screen.getByText(CCAR_P.DECISION_RULES.d7[0].when)).toBeInTheDocument()
+    expect(screen.queryByText(TASK_CONTENT['1.1'].title)).not.toBeInTheDocument()
   })
 })
