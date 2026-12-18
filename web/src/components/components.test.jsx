@@ -34,10 +34,10 @@ describe('DomainTag', () => {
 
 describe('StatTile', () => {
   it('renders label, value, and sub', () => {
-    render(<StatTile label="Courses" value="3/9" sub="2 required" />)
-    expect(screen.getByText('Courses')).toBeInTheDocument()
-    expect(screen.getByText('3/9')).toBeInTheDocument()
-    expect(screen.getByText('2 required')).toBeInTheDocument()
+    render(<StatTile label="Mocks sat" value="3/5" sub="4 attempts" />)
+    expect(screen.getByText('Mocks sat')).toBeInTheDocument()
+    expect(screen.getByText('3/5')).toBeInTheDocument()
+    expect(screen.getByText('4 attempts')).toBeInTheDocument()
   })
 })
 

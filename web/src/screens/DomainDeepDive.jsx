@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { DOMAINS, COURSES, PROJECTS } from '../data/index'
+import { DOMAINS } from '../data/index'
 import { TASK_CONTENT, DECISION_RULES, EXAM_TRAPS } from '../data/curriculum'
 
 function TaskStatement({ id, color, open, onToggle }) {
@@ -110,10 +110,6 @@ export default function DomainDeepDive() {
             <div className="dh-stat-v">{domain.tasks.length}</div>
             <div className="dh-stat-l">task statements</div>
           </div>
-          <div className="dh-stat">
-            <div className="dh-stat-v">P{domain.phase}</div>
-            <div className="dh-stat-l">study phase</div>
-          </div>
         </div>
       </div>
 
@@ -188,29 +184,11 @@ export default function DomainDeepDive() {
         <div className="card dom-links">
           <h3>Where to study</h3>
           <div className="link-block">
-            <div className="lb-head">Phase</div>
-            <button className="lb-row" onClick={() => navigate('/plan')}>
-              <span className="lb-row-l">Phase {domain.phase} — study plan</span>
+            <div className="lb-head">Practice</div>
+            <button className="lb-row" onClick={() => navigate('/practice-exam')}>
+              <span className="lb-row-l">Mock exams — {domain.questions} D{domain.num} questions per paper</span>
               <span className="lb-row-r">→</span>
             </button>
-          </div>
-          <div className="link-block">
-            <div className="lb-head">Courses</div>
-            {COURSES.filter(c => c.domains.includes(domain.id)).map(c => (
-              <button key={c.id} className="lb-row" onClick={() => navigate('/courses')}>
-                <span className="lb-row-l">{c.name}</span>
-                <span className="lb-row-r">{c.hours}h →</span>
-              </button>
-            ))}
-          </div>
-          <div className="link-block">
-            <div className="lb-head">Projects</div>
-            {PROJECTS.filter(p => p.domains.includes(domain.id)).map(p => (
-              <button key={p.id} className="lb-row" onClick={() => navigate('/projects')}>
-                <span className="lb-row-l">{p.name}</span>
-                <span className="lb-row-r">{p.complexity} →</span>
-              </button>
-            ))}
           </div>
           <div className="link-block">
             <div className="lb-head">Terms</div>

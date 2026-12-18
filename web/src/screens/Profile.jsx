@@ -49,7 +49,7 @@ export default function Profile() {
               {resetState === 'confirm' && (
                 <>
                   <p className="profile-reset-warning">
-                    ⚠ This will clear all courses, tasks, and project status. This cannot be undone.
+                    ⚠ This will clear your exam-day checklist ticks and your exam date. Mock exam results are kept. This cannot be undone.
                   </p>
                   <button className="btn btn-secondary" onClick={() => setResetState('idle')}>
                     Cancel
@@ -175,7 +175,7 @@ export default function Profile() {
             {resetState === 'confirm' && (
               <>
                 <p className="profile-reset-warning">
-                  ⚠ This will clear all courses, tasks, and project status. This cannot be undone.
+                  ⚠ This will clear your exam-day checklist ticks and your exam date. Mock exam results are kept. This cannot be undone.
                 </p>
                 <button className="btn btn-secondary" onClick={() => setResetState('idle')}>
                   Cancel

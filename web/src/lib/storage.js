@@ -3,10 +3,10 @@ import { db } from './firebase'
 
 const KEY = 'ctracer_progress'
 
+// Older documents may still carry courses / projects / tasks keys from the
+// retired study plan. They are passed through untouched and never read.
+// practiceScore is kept because the mobile app shares this document.
 export const DEFAULT_PROGRESS = {
-  courses: {},
-  projects: {},
-  tasks: {},
   exam_day: {},
   practiceScore: null,
   examDate: null, // ISO date string "YYYY-MM-DD" or null

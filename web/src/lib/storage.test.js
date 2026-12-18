@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { subscribeToProgress, saveProgress, clearProgress, resetProgress, DEFAULT_PROGRESS } from './storage'
 
-const DEFAULT = { courses: {}, projects: {}, tasks: {}, exam_day: {}, practiceScore: null, examDate: null }
+const DEFAULT = { exam_day: {}, practiceScore: null, examDate: null }
 
 // vi.mock factories are hoisted — variables must be created with vi.hoisted()
 const { mockUnsubscribe, mockOnSnapshot, mockSetDoc, mockDoc } = vi.hoisted(() => ({
@@ -33,22 +33,35 @@ describe('storage — localStorage path (user = null)', () => {
     expect(typeof unsub).toBe('function')
   })
 
+  it('DEFAULT_PROGRESS no longer carries study plan, course or project state', () => {
+    expect(DEFAULT_PROGRESS).toEqual(DEFAULT)
+  })
+
   it('calls callback with saved progress', () => {
-    saveProgress(null, { ...DEFAULT, courses: { c1: true } })
+    saveProgress(null, { ...DEFAULT, exam_day: { x3: true } })
     const cb = vi.fn()
     subscribeToProgress(null, cb)
-    expect(cb).toHaveBeenCalledWith({ ...DEFAULT, courses: { c1: true } })
+    expect(cb).toHaveBeenCalledWith({ ...DEFAULT, exam_day: { x3: true } })
   })
 
   it('saveProgress persists to localStorage', () => {
-    saveProgress(null, { ...DEFAULT, tasks: { t1: true } })
+    saveProgress(null, { ...DEFAULT, examDate: '2027-01-15' })
     const cb = vi.fn()
     subscribeToProgress(null, cb)
-    expect(cb).toHaveBeenCalledWith({ ...DEFAULT, tasks: { t1: true } })
+    expect(cb).toHaveBeenCalledWith({ ...DEFAULT, examDate: '2027-01-15' })
+  })
+
+  it('reads older saved progress that still has courses, projects and tasks', () => {
+    localStorage.setItem('ctracer_progress', JSON.stringify({
+      courses: { c1: true }, projects: { pr1: 'complete' }, tasks: { p1t1: true }, exam_day: { x4: true },
+    }))
+    const cb = vi.fn()
+    subscribeToProgress(null, cb)
+    expect(cb).toHaveBeenCalledWith(expect.objectContaining({ exam_day: { x4: true }, examDate: null }))
   })
 
   it('clearProgress resets localStorage', () => {
-    saveProgress(null, { ...DEFAULT, courses: { c1: true } })
+    saveProgress(null, { ...DEFAULT, exam_day: { x3: true } })
     clearProgress()
     const cb = vi.fn()
     subscribeToProgress(null, cb)
@@ -70,7 +83,7 @@ describe('storage — Firestore path (user set)', () => {
     clearProgress()
     vi.clearAllMocks()
     mockOnSnapshot.mockImplementation((_ref, cb) => {
-      cb({ exists: () => true, data: () => ({ courses: { c1: true }, projects: {}, tasks: {}, exam_day: {}, practiceScore: null }) })
+      cb({ exists: () => true, data: () => ({ exam_day: { x3: true }, practiceScore: null }) })
       return mockUnsubscribe
     })
   })
@@ -80,7 +93,17 @@ describe('storage — Firestore path (user set)', () => {
     subscribeToProgress(mockUser, cb)
     expect(mockDoc).toHaveBeenCalledWith({}, 'users', 'uid-123', 'progress', 'data')
     expect(mockOnSnapshot).toHaveBeenCalledOnce()
-    expect(cb).toHaveBeenCalledWith({ ...DEFAULT, courses: { c1: true } })
+    expect(cb).toHaveBeenCalledWith({ ...DEFAULT, exam_day: { x3: true } })
+  })
+
+  it('passes older Firestore keys through without breaking', () => {
+    mockOnSnapshot.mockImplementation((_ref, cb) => {
+      cb({ exists: () => true, data: () => ({ courses: { c1: true }, projects: {}, tasks: {}, examDate: '2027-01-15' }) })
+      return mockUnsubscribe
+    })
+    const cb = vi.fn()
+    subscribeToProgress(mockUser, cb)
+    expect(cb).toHaveBeenCalledWith(expect.objectContaining({ exam_day: {}, examDate: '2027-01-15' }))
   })
 
   it('returns the onSnapshot unsubscribe function', () => {
@@ -99,7 +122,7 @@ describe('storage — Firestore path (user set)', () => {
   })
 
   it('saveProgress calls setDoc with merge', () => {
-    const progress = { ...DEFAULT, tasks: { t1: true } }
+    const progress = { ...DEFAULT, exam_day: { x3: true } }
     saveProgress(mockUser, progress)
     expect(mockDoc).toHaveBeenCalledWith({}, 'users', 'uid-123', 'progress', 'data')
     expect(mockSetDoc).toHaveBeenCalledWith('mock-ref', progress, { merge: true })
@@ -115,7 +138,7 @@ describe('resetProgress', () => {
   })
 
   it('clears localStorage and does not call setDoc when user is null', async () => {
-    saveProgress(null, { ...DEFAULT, courses: { c1: true } })
+    saveProgress(null, { ...DEFAULT, exam_day: { x3: true } })
     await resetProgress(null)
     expect(mockSetDoc).not.toHaveBeenCalled()
     const cb = vi.fn()
@@ -124,7 +147,7 @@ describe('resetProgress', () => {
   })
 
   it('clears localStorage and calls setDoc with DEFAULT_PROGRESS when user is set', async () => {
-    saveProgress(null, { ...DEFAULT, courses: { c1: true } })
+    saveProgress(null, { ...DEFAULT, exam_day: { x3: true } })
     await resetProgress(mockUser)
     expect(mockDoc).toHaveBeenCalledWith({}, 'users', 'uid-123', 'progress', 'data')
     expect(mockSetDoc).toHaveBeenCalledWith('mock-ref', DEFAULT_PROGRESS)

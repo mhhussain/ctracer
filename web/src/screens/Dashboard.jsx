@@ -1,22 +1,15 @@
 import { useNavigate } from 'react-router-dom'
 import { useProgress } from '../hooks/useProgress'
-import { CERT, DOMAINS, PHASES, COURSES, PROJECTS } from '../data/index'
+import { useExamStats } from '../hooks/useExamStats'
+import { CERT, DOMAINS } from '../data/index'
+import { PAPERS } from '../data/papers.generated'
 import Card from '../components/Card'
 import ProgressBar from '../components/ProgressBar'
-import Checkbox from '../components/Checkbox'
 import DomainTag from '../components/DomainTag'
 import StatTile from '../components/StatTile'
 import Pill from '../components/Pill'
 
-// Precompute per-domain course/project lookup for performance
-const COURSES_BY_DOMAIN = COURSES.reduce((acc, c) => {
-  c.domains.forEach((d) => { acc[d] = [...(acc[d] ?? []), c] })
-  return acc
-}, {})
-const PROJECTS_BY_DOMAIN = PROJECTS.reduce((acc, p) => {
-  p.domains.forEach((d) => { acc[d] = [...(acc[d] ?? []), p] })
-  return acc
-}, {})
+const SCALE_MAX = 1000
 
 function RingProgress({ pct }) {
   const r = 56
@@ -35,18 +28,21 @@ function RingProgress({ pct }) {
   )
 }
 
+const STUDY_LINKS = [
+  { to: '/blueprint', label: 'Exam Blueprint', meta: 'domains · scenarios' },
+  ...DOMAINS.map((d) => ({ to: `/domain/${d.id}`, label: `D${d.num} ${d.short} deep dive`, meta: `${d.weight}%` })),
+  { to: '/concepts', label: 'Key Concepts', meta: 'glossary · reference' },
+]
+
 export default function Dashboard() {
   const navigate = useNavigate()
-  const { progress, loading, toggleTask, stats } = useProgress()
+  const { progress, loading } = useProgress()
+  const exam = useExamStats()
   if (loading) return null
 
-  const activePhase =
-    PHASES.find((p) => p.tasks.some((t) => !progress.tasks[t.id])) ??
-    PHASES[PHASES.length - 1]
-
-  const todayTasks = activePhase.tasks
-    .filter((t) => !progress.tasks[t.id])
-    .slice(0, 4)
+  const hasMock = exam.bestScaled != null
+  const ringPct = hasMock ? Math.round((exam.bestScaled / SCALE_MAX) * 100) : 0
+  const hasDomainData = Object.keys(exam.domainAccuracy).length > 0
 
   return (
     <div className="screen">
@@ -80,73 +76,53 @@ export default function Dashboard() {
           </div>
           <div className="hero-r">
             <div className="hero-ring">
-              <RingProgress pct={stats.overall} />
+              <RingProgress pct={ringPct} />
               <div className="hero-ring-label">
-                <div className="hero-ring-num">{stats.overall}%</div>
-                <div className="hero-ring-sub">overall ready</div>
+                {hasMock ? (
+                  <>
+                    <div className="hero-ring-num">{exam.bestScaled}</div>
+                    <div className="hero-ring-sub">best mock</div>
+                  </>
+                ) : (
+                  <div className="hero-ring-sub">No mock yet</div>
+                )}
               </div>
             </div>
           </div>
         </Card>
 
-        {/* Phase pipeline */}
-        <Card className="phases">
-          <div className="card-head">
-            <h3>Study phase pipeline</h3>
-            <button className="link-btn" onClick={() => navigate('/plan')}>View full plan →</button>
-          </div>
-          <div className="phase-pipe">
-            {PHASES.map((p, i) => {
-              const done = p.tasks.filter((t) => progress.tasks[t.id]).length
-              const pct = Math.round((done / p.tasks.length) * 100)
-              const isActive = activePhase.id === p.id
-              const isDone = done === p.tasks.length
-              return (
-                <div key={p.id} style={{ display: 'contents' }}>
-                  <button
-                    className={`phase-node${isActive ? ' is-active' : ''}${isDone ? ' is-done' : ''}`}
-                    onClick={() => navigate('/plan')}
-                  >
-                    <div className="phase-node-num">{isDone ? '✓' : `0${p.num}`}</div>
-                    <div className="phase-node-name">{p.name}</div>
-                    <div className="phase-node-week">{p.week}</div>
-                    <div className="phase-node-bar">
-                      <ProgressBar value={pct} color={isActive ? 'accent' : 'muted'} height={3} />
-                    </div>
-                    <div className="phase-node-prog">{done}/{p.tasks.length} tasks</div>
-                  </button>
-                  {i < PHASES.length - 1 && (
-                    <div className={`phase-connector${isDone ? ' is-done' : ''}`} />
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </Card>
-
         {/* Stats row */}
         <div className="stat-row">
-          <StatTile label="Total study hours" value={`${stats.hoursTotal}h`} sub={`${stats.hoursDone}h done`} />
-          <StatTile label="Courses" value={`${stats.coursesDone}/${stats.coursesTotal}`} sub={`${stats.partnerDone}/${stats.partnerTotal} required`} />
-          <StatTile label="Projects" value={`${stats.projectsDone}/${stats.projectsTotal}`} sub={`${stats.projectsWip} in progress`} />
-          <StatTile label="Practice score" value={progress.practiceScore ?? '—'} sub="target 80%+" />
+          <StatTile
+            label="Mocks sat"
+            value={`${exam.papersSat}/${exam.papersTotal}`}
+            sub={`${exam.attempts} attempt${exam.attempts === 1 ? '' : 's'}`}
+          />
+          <StatTile
+            label="Best score"
+            value={hasMock ? exam.bestScaled : '—'}
+            sub={hasMock ? (exam.bestPassed ? 'pass' : 'below pass') : 'no attempts yet'}
+          />
+          <StatTile label="Pass mark" value={CERT.passScaled} sub={`out of ${SCALE_MAX}`} />
+          <StatTile
+            label="Timed pass"
+            value={exam.passedTimed ? 'Yes' : 'Not yet'}
+            sub={`${CERT.passScaled}+ on a timed mock`}
+          />
         </div>
 
-        {/* Domain progress */}
+        {/* Domain accuracy */}
         <Card className="dom-prog">
           <div className="card-head">
-            <h3>Progress by exam domain</h3>
+            <h3>Accuracy by exam domain</h3>
             <button className="link-btn" onClick={() => navigate('/blueprint')}>Exam blueprint →</button>
           </div>
+          {!hasDomainData && (
+            <p className="muted-sm">Sit a mock exam to see how you score in each domain.</p>
+          )}
           <div className="dom-prog-list">
             {DOMAINS.map((d) => {
-              const relCourses = COURSES_BY_DOMAIN[d.id] ?? []
-              const relProjects = PROJECTS_BY_DOMAIN[d.id] ?? []
-              const done =
-                relCourses.filter((c) => progress.courses[c.id]).length +
-                relProjects.filter((p) => progress.projects[p.id] === 'complete').length
-              const total = relCourses.length + relProjects.length
-              const pct = total > 0 ? Math.round((done / total) * 100) : 0
+              const acc = exam.domainAccuracy[d.id]
               return (
                 <button
                   key={d.id}
@@ -158,10 +134,10 @@ export default function Dashboard() {
                     <span className="dom-row-name">{d.name}</span>
                   </div>
                   <div className="dom-row-bar">
-                    <ProgressBar value={pct} color={d.color} height={5} />
+                    <ProgressBar value={acc ? acc.pct : 0} color={d.color} height={5} />
                   </div>
                   <div className="dom-row-r">
-                    <span className="dom-row-pct">{pct}%</span>
+                    <span className="dom-row-pct">{acc ? `${acc.pct}%` : '—'}</span>
                     <span className="dom-row-q">{d.questions}q · {d.weight}%</span>
                   </div>
                 </button>
@@ -170,40 +146,51 @@ export default function Dashboard() {
           </div>
         </Card>
 
-        {/* Today panel */}
-        <Card className="today">
+        {/* Mock exams */}
+        <Card className="dash-mocks">
           <div className="card-head">
-            <h3>What to do today</h3>
-            <Pill tone="accent">Phase {activePhase.num} · {activePhase.name}</Pill>
+            <h3>Mock exams</h3>
+            <Pill tone="accent">{exam.papersSat}/{exam.papersTotal} sat</Pill>
           </div>
-          <p className="today-goal">{activePhase.goal}</p>
-          <div className="today-list">
-            {todayTasks.length === 0 ? (
-              activePhase.num < PHASES.length ? (
-                <div className="today-empty">
-                  Phase {activePhase.num} complete — open the study plan to start phase{" "}
-                  {activePhase.num + 1}.
-                </div>
-              ) : (
-                <div className="today-empty">
-                  All phases complete — you're fully prepared. Review or book the exam!
-                </div>
+          <div className="dash-mock-list">
+            {PAPERS.map((p) => {
+              const best = exam.bestByPaper[p.id]
+              return (
+                <button key={p.id} className="dash-mock-row" onClick={() => navigate('/practice-exam')}>
+                  <span className="dash-mock-l">
+                    <span className="dash-mock-name">{p.title}</span>
+                    <span className="dash-mock-sub">
+                      {p.scenarios.length} scenarios · {p.questionCount} questions
+                    </span>
+                  </span>
+                  {best ? (
+                    <Pill tone={best.pass ? 'ok' : 'warn'}>Best {best.scaled}</Pill>
+                  ) : (
+                    <Pill tone="neutral" dim>Not sat</Pill>
+                  )}
+                </button>
               )
-            ) : (
-              todayTasks.map((t) => (
-                <Checkbox
-                  key={t.id}
-                  checked={!!progress.tasks[t.id]}
-                  onChange={() => toggleTask(t.id)}
-                  label={t.label}
-                  sub={`${t.hours}h · ${t.kind}`}
-                />
-              ))
-            )}
+            })}
           </div>
-          <button className="ghost-btn" onClick={() => navigate('/plan')}>
-            Open phase {activePhase.num} →
+          <button className="primary-btn" onClick={() => navigate('/practice-exam')}>
+            Open practice exam →
           </button>
+        </Card>
+
+        {/* Study material */}
+        <Card className="dash-study">
+          <div className="card-head">
+            <h3>Study material</h3>
+            <button className="link-btn" onClick={() => navigate('/blueprint')}>Start with the blueprint →</button>
+          </div>
+          <div className="dash-study-grid">
+            {STUDY_LINKS.map((l) => (
+              <button key={l.to} className="lb-row" onClick={() => navigate(l.to)}>
+                <span className="lb-row-l">{l.label}</span>
+                <span className="lb-row-r">{l.meta} →</span>
+              </button>
+            ))}
+          </div>
         </Card>
 
       </div>

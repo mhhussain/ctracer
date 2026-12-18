@@ -1,16 +1,14 @@
 import { NavLink } from 'react-router-dom'
 import { useTheme } from '../hooks/useTheme'
 import { useProgress } from '../hooks/useProgress'
+import { useExamStats } from '../hooks/useExamStats'
 import { useAuth } from '../hooks/useAuth'
 import ProgressBar from './ProgressBar'
-import { DOMAINS, PHASES } from '../data/index'
+import { DOMAINS } from '../data/index'
 
 const GENERAL_ITEMS = [
   { to: '/', label: 'Dashboard', glyph: '◉', end: true },
   { to: '/blueprint', label: 'Exam Blueprint', glyph: '◐' },
-  { to: '/plan', label: 'Study Plan', glyph: '▤' },
-  { to: '/courses', label: 'Courses', glyph: '▦' },
-  { to: '/projects', label: 'Projects', glyph: '▣' },
 ]
 
 const PREP_ITEMS = [
@@ -39,13 +37,10 @@ function SidebarExamBar({ examDate }) {
 
 export default function Sidebar({ isOpen = false, onClose = () => {} }) {
   const { theme, toggleTheme } = useTheme()
-  const { progress, stats } = useProgress()
+  const { progress } = useProgress()
+  const exam = useExamStats()
   const { user } = useAuth()
-
-  const activePhase =
-    PHASES.find((p) => p.tasks.some((t) => !progress.tasks[t.id])) ??
-    PHASES[PHASES.length - 1]
-  const hoursLeft = Math.round((stats.hoursTotal - stats.hoursDone) * 10) / 10
+  const mockPct = exam.papersTotal > 0 ? Math.round((exam.papersSat / exam.papersTotal) * 100) : 0
 
   return (
     <aside className={`sidebar${isOpen ? ' is-open' : ''}`}>
@@ -64,7 +59,7 @@ export default function Sidebar({ isOpen = false, onClose = () => {} }) {
           </svg>
         </div>
         <div className="sb-brand-text">
-          <div className="sb-brand-1">Study Plan</div>
+          <div className="sb-brand-1">Exam Prep</div>
           <div className="sb-brand-2">Claude Certified Architect – Foundations</div>
         </div>
       </div>
@@ -125,17 +120,13 @@ export default function Sidebar({ isOpen = false, onClose = () => {} }) {
 
       <div className="sb-foot">
         <div className="sb-foot-row">
-          <span>Overall</span>
-          <span className="sb-foot-pct">{stats.overall}%</span>
+          <span>Mocks sat</span>
+          <span className="sb-foot-pct">{exam.papersSat}/{exam.papersTotal}</span>
         </div>
-        <ProgressBar value={stats.overall} color="accent" height={4} />
+        <ProgressBar value={mockPct} color="accent" height={4} />
         {progress.examDate && <SidebarExamBar examDate={progress.examDate} />}
         <div className="sb-foot-meta">
-          <span>Phase {activePhase.num}</span>
-          <span>·</span>
-          <span>{activePhase.name}</span>
-          <span>·</span>
-          <span>{hoursLeft}h left</span>
+          <span>{exam.bestScaled != null ? `Best ${exam.bestScaled} / 1000` : 'No mock sat yet'}</span>
         </div>
         <button
           className="sidebar-theme-btn"

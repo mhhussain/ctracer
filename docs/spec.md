@@ -49,11 +49,12 @@ Each app implements a storage service that switches transparently between local 
 |---|---|---|
 | Dashboard | ✓ | ✓ |
 | Exam Blueprint | ✓ | ✓ |
-| Study Plan | ✓ | ✓ |
-| Courses | ✓ | ✓ |
-| Projects | ✓ | ✓ |
+| Study Plan | — (removed) | ✓ |
+| Courses | — (removed) | ✓ |
+| Projects | — (removed) | ✓ |
 | Domain Deep Dive | ✓ | ✓ |
 | Key Concepts | ✓ | ✓ |
+| Practice Exam | ✓ | — |
 | Exam Day Checklist | ✓ | ✓ |
 | Profile | ✓ | ✓ |
 | Mobile Download | ✓ | — |
@@ -61,7 +62,7 @@ Each app implements a storage service that switches transparently between local 
 
 ## Firestore Data Model
 
-Progress is stored per user. Static content (domains, courses, study plan, quiz questions) is hardcoded in each app's `data/` directory — never in Firestore.
+Progress is stored per user. Static content (domains, study material, quiz questions) is hardcoded in each app's `data/` directory — never in Firestore.
 
 ```
 users/{uid}/
@@ -71,6 +72,8 @@ users/{uid}/
     tasks:     { [taskId: string]: boolean }
     exam_day:  { [itemId: string]: boolean }
 ```
+
+The web app no longer has the Study Plan, Courses or Projects screens; it focuses on the study material and the mock exams. It reads and writes only `exam_day` and `examDate` (plus `practiceScore`, kept for the mobile app), and passes any `courses`, `projects` or `tasks` keys through untouched. Mock exam results live in `users/{uid}/exam_attempts`.
 
 Local storage uses the same shape, serialized to JSON.
 

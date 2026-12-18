@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import {
-  CERT, DOMAINS, PHASES, COURSES, PROJECTS, EXAM_DAY_CHECKLIST, REFERENCE, ANTI_PATTERNS_ALL,
+  CERT, DOMAINS, EXAM_DAY_CHECKLIST, REFERENCE, ANTI_PATTERNS_ALL,
 } from './index'
+import * as DATA from './index'
 import { TASK_CONTENT, GLOSSARY, DECISION_RULES, EXAM_TRAPS } from './curriculum'
 
 describe('data layer', () => {
@@ -25,7 +26,7 @@ describe('data layer', () => {
   it('domains have required fields', () => {
     DOMAINS.forEach((d) => {
       for (const k of ['id', 'num', 'short', 'name', 'weight', 'questions', 'color', 'hue', 'difficulty',
-        'blurb', 'topics', 'build', 'antiPatterns', 'phase', 'tasks']) {
+        'blurb', 'topics', 'build', 'antiPatterns', 'tasks']) {
         expect(d).toHaveProperty(k)
       }
     })
@@ -67,32 +68,24 @@ describe('data layer', () => {
 
   it('every domain tag in study content points at a real domain', () => {
     const ids = new Set(DOMAINS.map((d) => d.id))
-    PHASES.flatMap((p) => p.tasks).filter((t) => t.domain).forEach((t) => expect(ids.has(t.domain)).toBe(true))
-    COURSES.flatMap((c) => c.domains).forEach((d) => expect(ids.has(d)).toBe(true))
-    PROJECTS.flatMap((p) => p.domains).forEach((d) => expect(ids.has(d)).toBe(true))
     GLOSSARY.forEach((g) => expect(ids.has(g.domain)).toBe(true))
     expect(Object.keys(DECISION_RULES).sort()).toEqual([...ids].sort())
     expect(Object.keys(EXAM_TRAPS).sort()).toEqual([...ids].sort())
   })
 
-  it('remapped tags follow their topics', () => {
-    const tag = (id) => PHASES.flatMap((p) => p.tasks).find((t) => t.id === id).domain
-    expect(tag('p2t3')).toBe('d2') // Introduction to MCP
-    expect(tag('p2t7')).toBe('d3') // Claude Code in Action
-    expect(tag('p2t9')).toBe('d4') // Prompt Engineering module
-    expect(COURSES.find((c) => c.id === 'c3').domains).toEqual(['d2'])
-    expect(COURSES.find((c) => c.id === 'c4').domains).toEqual(['d3'])
-    expect(PROJECTS.find((p) => p.id === 'pr4').domains).toEqual(['d2'])
-    expect(PROJECTS.find((p) => p.id === 'pr5').domains).toEqual(['d4'])
+  it('no longer ships the study plan, courses or projects', () => {
+    expect(DATA).not.toHaveProperty('PHASES')
+    expect(DATA).not.toHaveProperty('COURSES')
+    expect(DATA).not.toHaveProperty('PROJECTS')
+    DOMAINS.forEach((d) => expect(d).not.toHaveProperty('phase'))
   })
 
-  it('has 4 phases with tasks', () => {
-    expect(PHASES).toHaveLength(4)
-    PHASES.forEach((p) => expect(p.tasks.length).toBeGreaterThan(0))
+  it('has 9 exam day checklist items, the first three about the mock exams', () => {
+    expect(EXAM_DAY_CHECKLIST).toHaveLength(9)
+    expect(EXAM_DAY_CHECKLIST.slice(0, 3).map((c) => c.id)).toEqual(['x1', 'x2', 'x3'])
+    expect(EXAM_DAY_CHECKLIST[0].label).toMatch(/mock/i)
+    expect(EXAM_DAY_CHECKLIST[1].label).toMatch(/720/)
   })
-  it('has 9 courses', () => expect(COURSES).toHaveLength(9))
-  it('has 5 projects', () => expect(PROJECTS).toHaveLength(5))
-  it('has 9 exam day checklist items', () => expect(EXAM_DAY_CHECKLIST).toHaveLength(9))
   it('has reference content', () => {
     expect(REFERENCE.api.length).toBeGreaterThan(0)
     expect(REFERENCE.claudeCode.claudeMd.length).toBeGreaterThan(0)
