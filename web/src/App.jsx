@@ -4,9 +4,6 @@ import Sidebar from './components/Sidebar'
 import PageTopbar from './components/PageTopbar'
 import Dashboard from './screens/Dashboard'
 import ExamBlueprint from './screens/ExamBlueprint'
-import StudyPlan from './screens/StudyPlan'
-import Courses from './screens/Courses'
-import Projects from './screens/Projects'
 import DomainDeepDive from './screens/DomainDeepDive'
 import KeyConcepts from './screens/KeyConcepts'
 import ExamDayChecklist from './screens/ExamDayChecklist'
@@ -29,9 +26,6 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/blueprint" element={<ExamBlueprint />} />
-          <Route path="/plan" element={<StudyPlan />} />
-          <Route path="/courses" element={<Courses />} />
-          <Route path="/projects" element={<Projects />} />
           <Route path="/domain/:id" element={<DomainDeepDive />} />
           <Route path="/concepts" element={<KeyConcepts />} />
           <Route path="/practice-exam" element={<PracticeExam />} />

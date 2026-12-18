@@ -19,8 +19,21 @@ describe('App routing', () => {
     render(<MemoryRouter initialEntries={['/']}><App /></MemoryRouter>)
     expect(screen.getByRole('link', { name: /Dashboard/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Exam Blueprint/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Study Plan/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Courses/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Key Concepts/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Practice Exam/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Exam Day/ })).toBeInTheDocument()
+  })
+
+  it('no longer links to the study plan, courses or projects', () => {
+    render(<MemoryRouter initialEntries={['/']}><App /></MemoryRouter>)
+    expect(screen.queryByRole('link', { name: /Study Plan/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Courses/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Projects/ })).not.toBeInTheDocument()
+    expect(document.querySelector('.sb-brand-1')).toHaveTextContent('Exam Prep')
+  })
+
+  it.each(['/plan', '/courses', '/projects'])('redirects the retired %s route to the dashboard', async (path) => {
+    render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+    expect(await screen.findByRole('heading', { name: 'Dashboard', level: 1 })).toBeInTheDocument()
   })
 })

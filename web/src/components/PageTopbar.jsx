@@ -6,11 +6,8 @@ import { DOMAINS } from '../data/index'
 const ROUTE_META = {
   '/': { title: 'Dashboard', sub: 'Your Claude Certified Architect – Foundations prep at a glance' },
   '/blueprint': { title: 'Exam Blueprint', sub: '5 domains · 60 questions · 120 minutes' },
-  '/plan': { title: 'Study Plan', sub: '4-phase roadmap, ~47.5 hours hands-on' },
-  '/courses': { title: 'Courses', sub: 'Anthropic Academy · free via Skilljar' },
-  '/projects': { title: 'Projects', sub: 'Hands-on builds that reinforce each domain' },
   '/concepts': { title: 'Key Concepts', sub: 'Quick reference for exam day' },
-  '/practice-exam': { title: 'Practice Exam', sub: '60 questions · timed or practice · 72% to pass' },
+  '/practice-exam': { title: 'Practice Exam', sub: '5 mock exams · 60 questions · timed or practice · 720 to pass' },
   '/exam-day': { title: 'Exam Day Checklist', sub: 'One last gut-check before you sit the exam' },
   '/profile': { title: 'Profile', sub: 'Account & settings' },
   '/mobile': { title: 'Mobile App', sub: 'Download the iOS & Android companion' },

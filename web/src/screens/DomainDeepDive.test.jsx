@@ -54,6 +54,25 @@ describe('DomainDeepDive', () => {
     expect(screen.queryByText(DECISION_RULES.d1[0].when)).not.toBeInTheDocument()
   })
 
+  it('where to study links to practice and the glossary, not the study plan, courses or projects', async () => {
+    render(
+      <MemoryRouter initialEntries={['/domain/d2']}>
+        <Routes>
+          <Route path="/domain/:id" element={<DomainDeepDive />} />
+          <Route path="/practice-exam" element={<div>Practice exam screen</div>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('Practice')).toBeInTheDocument()
+    expect(screen.getByText('Terms')).toBeInTheDocument()
+    expect(screen.queryByText('Phase')).not.toBeInTheDocument()
+    expect(screen.queryByText('Courses')).not.toBeInTheDocument()
+    expect(screen.queryByText('Projects')).not.toBeInTheDocument()
+    expect(screen.queryByText('study phase')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /Mock exams/ }))
+    expect(screen.getByText('Practice exam screen')).toBeInTheDocument()
+  })
+
   it('falls back to domain 1 for an unknown id', () => {
     at('/domain/zz')
     expect(screen.getByText(TASK_CONTENT['1.1'].title)).toBeInTheDocument()

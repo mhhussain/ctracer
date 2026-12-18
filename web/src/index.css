@@ -716,74 +716,6 @@ code, kbd {
   font-family: var(--font-mono);
 }
 
-.phases { grid-column: 1 / -1; }
-
-.phase-pipe {
-  display: grid;
-  grid-template-columns: 1fr 24px 1fr 24px 1fr 24px 1fr;
-  align-items: stretch;
-  gap: 0;
-}
-.phase-node {
-  text-align: left;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-  display: flex; flex-direction: column; gap: 8px;
-  transition: border-color .12s, background .12s;
-}
-.phase-node:hover { border-color: var(--border-3); }
-.phase-node.is-active {
-  border-color: var(--accent);
-  background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface-2) 100%);
-}
-.phase-node.is-done {
-  background: var(--surface-2);
-  border-color: var(--ok);
-}
-.phase-node-num {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-3);
-  letter-spacing: 0.06em;
-}
-.phase-node.is-done .phase-node-num { color: var(--ok); }
-.phase-node.is-active .phase-node-num { color: var(--accent); }
-.phase-node-name {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.phase-node-week {
-  font-size: 11px;
-  color: var(--text-3);
-  font-family: var(--font-mono);
-}
-.phase-node-bar { margin-top: 4px; }
-.phase-node-prog {
-  font-size: 10.5px;
-  font-family: var(--font-mono);
-  color: var(--text-3);
-}
-.phase-connector {
-  align-self: center;
-  height: 1px;
-  background: var(--border-2);
-  position: relative;
-}
-.phase-connector::after {
-  content: "→";
-  position: absolute;
-  right: -4px;
-  top: -10px;
-  color: var(--text-3);
-  font-size: 14px;
-  font-family: var(--font-mono);
-}
-.phase-connector.is-done { background: var(--ok); }
-.phase-connector.is-done::after { color: var(--ok); }
-
 .stat-row {
   grid-column: 1 / -1;
   display: grid;
@@ -859,24 +791,38 @@ code, kbd {
   color: var(--text-3);
 }
 
-.today { grid-column: 2 / 3; }
-.today-goal {
-  font-size: 12.5px;
-  color: var(--text-2);
-  margin: 0 0 12px;
+.dash-mocks { display: flex; flex-direction: column; }
+.dash-mock-list {
+  display: flex; flex-direction: column;
+  gap: 2px;
+  margin-bottom: 14px;
 }
-.today-list {
-  display: flex; flex-direction: column; gap: 2px;
-  margin-bottom: 12px;
+.dash-mock-row {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 7px;
+  text-align: left;
+  transition: background .12s;
 }
-.today-empty {
-  font-size: 13px;
+.dash-mock-row:hover { background: var(--surface-2); }
+.dash-mock-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dash-mock-name { font-size: 13px; color: var(--text); font-weight: 500; }
+.dash-mock-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
   color: var(--text-3);
-  padding: 24px 0;
-  text-align: center;
-  background: var(--surface-2);
-  border-radius: 8px;
 }
+.dash-mocks .primary-btn { align-self: flex-start; }
+
+.dash-study { grid-column: 1 / -1; }
+.dash-study-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 4px 8px;
+}
+.dash-study-grid .lb-row { margin-bottom: 0; }
 
 /* =================== Blueprint =================== */
 
@@ -1075,189 +1021,7 @@ code, kbd {
 }
 .anti-list-compact li { font-size: 12px; }
 
-/* =================== Plan =================== */
-
-.roadmap {
-  margin-bottom: 16px;
-}
-.roadmap-meta {
-  display: flex;
-  gap: 40px;
-  padding-bottom: 18px;
-  margin-bottom: 18px;
-  border-bottom: 1px solid var(--border);
-}
-.rm-label {
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-3);
-  font-family: var(--font-mono);
-  margin-bottom: 4px;
-}
-.rm-value { font-size: 14px; font-weight: 500; }
-
-.rm-line {
-  display: grid;
-  grid-template-columns: 1fr 28px 1fr 28px 1fr 28px 1fr;
-  align-items: stretch;
-}
-.rm-stop {
-  text-align: left;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-  display: flex; flex-direction: column; gap: 6px;
-  transition: border-color .15s, transform .15s;
-  position: relative;
-}
-.rm-stop:hover { border-color: var(--border-3); }
-.rm-stop.is-open {
-  border-color: var(--accent);
-  background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface-2) 100%);
-}
-.rm-stop.is-done {
-  border-color: var(--ok);
-}
-.rm-stop-dot {
-  width: 26px; height: 26px;
-  border-radius: 6px;
-  background: var(--surface-3);
-  display: grid; place-items: center;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-2);
-  margin-bottom: 4px;
-}
-.rm-stop.is-done .rm-stop-dot { background: var(--ok); color: #0a0a0c; }
-.rm-stop.is-open .rm-stop-dot { background: var(--accent); color: #0a0a0c; }
-.rm-stop-name { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
-.rm-stop-week { font-size: 11px; color: var(--text-3); font-family: var(--font-mono); }
-.rm-stop-bar { margin-top: 4px; }
-.rm-link {
-  align-self: center;
-  height: 1px;
-  background: linear-gradient(90deg, var(--border-2) 0%, var(--border-3) 100%);
-  margin-top: 30px;
-}
-
-.phase-stack { display: flex; flex-direction: column; gap: 8px; }
-.phase-card { padding: 0; }
-.phase-head {
-  display: grid;
-  grid-template-columns: 60px 120px 90px 1fr auto auto auto;
-  gap: 14px;
-  align-items: center;
-  width: 100%;
-  text-align: left;
-  padding: 16px 18px;
-  transition: background .12s;
-}
-.phase-head:hover { background: var(--surface-2); }
-.phase-num {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-3);
-  letter-spacing: 0.08em;
-}
-.phase-name {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.phase-week {
-  font-size: 12px;
-  font-family: var(--font-mono);
-  color: var(--text-3);
-}
-.phase-goal {
-  font-size: 12.5px;
-  color: var(--text-2);
-}
-
-.phase-body {
-  padding: 6px 18px 22px;
-  border-top: 1px solid var(--border);
-}
-.phase-tasks {
-  display: flex; flex-direction: column;
-}
-.task-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 14px;
-  align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border);
-}
-.task-row:last-child { border-bottom: none; }
-.task-meta { display: flex; align-items: center; gap: 8px; }
-.task-hours {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-3);
-  width: 30px; text-align: right;
-}
-
-/* =================== Courses =================== */
-
-.course-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--gap);
-}
-.course-card {
-  display: flex; flex-direction: column; gap: 10px;
-  position: relative;
-  overflow: hidden;
-}
-.course-card.is-required {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent-soft);
-}
-.card-flag {
-  position: absolute;
-  top: 0; right: 0;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  background: var(--accent);
-  color: #0a0a0c;
-  padding: 3px 10px;
-  border-radius: 0 var(--radius-lg) 0 6px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.course-card.is-done {
-  background: linear-gradient(180deg, var(--surface) 0%, var(--ok-soft) 200%);
-}
-.course-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-top: 12px; }
-.course-name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
-.course-blurb { font-size: 12.5px; color: var(--text-2); margin: 0; line-height: 1.45; }
-.course-meta { display: flex; gap: 6px; }
-.course-doms { display: flex; flex-wrap: wrap; gap: 6px; min-height: 22px; }
-.course-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); }
-.course-actions a, .course-actions button { flex: 1; text-align: center; }
-
-.toggle-done {
-  font-size: 11px;
-  padding: 4px 9px;
-  border-radius: 5px;
-  background: var(--surface-2);
-  border: 1px solid var(--border-2);
-  color: var(--text-2);
-  font-family: var(--font-mono);
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-.toggle-done:hover { color: var(--text); }
-.toggle-done.is-done {
-  background: var(--ok-soft);
-  color: var(--ok);
-  border-color: transparent;
-}
-
-/* Modal */
+/* =================== Modal =================== */
 .modal-veil {
   position: fixed;
   inset: 0;
@@ -1287,94 +1051,11 @@ code, kbd {
   margin-bottom: 6px;
 }
 .modal-title { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 6px; }
-.modal-blurb { font-size: 13px; color: var(--text-2); margin: 0; }
-.modal-doms { display: flex; gap: 6px; padding: 16px 28px; flex-wrap: wrap; }
-.modal-modules { padding: 8px 28px 24px; display: flex; flex-direction: column; gap: 18px; }
-.module-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
-.module-i { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
-.module-name { font-size: 13px; font-weight: 600; }
-.module-lessons { list-style: none; padding: 0; margin: 0 0 0 32px; display: flex; flex-direction: column; gap: 3px; }
-.module-lessons li {
-  font-size: 12.5px;
-  color: var(--text-2);
-  padding-left: 12px;
-  position: relative;
-}
-.module-lessons li::before {
-  content: "·";
-  position: absolute; left: 0;
-  color: var(--text-3);
-}
 .modal-foot {
   padding: 16px 28px 24px;
   border-top: 1px solid var(--border);
   display: flex; gap: 8px;
 }
-
-/* =================== Projects =================== */
-
-.proj-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: var(--gap);
-}
-.proj-card { display: flex; flex-direction: column; gap: 10px; }
-.proj-card.status-done {
-  background: linear-gradient(180deg, var(--surface) 0%, oklch(0.74 0.14 155 / 0.05) 100%);
-}
-.proj-top { display: flex; justify-content: space-between; align-items: center; }
-.proj-num {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--text-3);
-}
-.proj-name { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
-.proj-summary { font-size: 12.5px; color: var(--text-2); margin: 0; line-height: 1.5; }
-.proj-meta { display: flex; gap: 6px; }
-.proj-doms { display: flex; flex-wrap: wrap; gap: 6px; }
-.proj-flag {
-  font-size: 11.5px;
-  color: var(--warn);
-  background: var(--warn-soft);
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-weight: 500;
-}
-.proj-expand { align-self: flex-start; margin-top: auto; padding-top: 8px; }
-
-.proj-body {
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-  display: flex; flex-direction: column; gap: 14px;
-}
-.proj-section .col-head { margin-bottom: 6px; }
-.proj-teach { font-size: 12.5px; color: var(--text-2); margin: 0; }
-.proj-build { padding-left: 18px; margin: 0; display: flex; flex-direction: column; gap: 4px; }
-.proj-build li { font-size: 12.5px; color: var(--text-2); padding-left: 4px; }
-.proj-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-
-.status-pill {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 11px;
-  font-family: var(--font-mono);
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--text-2);
-  border: 1px solid var(--border);
-  transition: background .12s;
-}
-.status-pill:hover { background: var(--surface-3); }
-.status-pill.tone-accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
-.status-pill.tone-ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
-.status-dot {
-  width: 6px; height: 6px;
-  border-radius: 999px;
-  background: currentColor;
-}
-.status-dot.s-todo { background: var(--muted); }
 
 /* =================== Domain Deep Dive =================== */
 
@@ -1734,8 +1415,6 @@ code, kbd {
   .sidebar { display: none; }
   .dash-grid, .bp-grid, .exam-cols, .dom-grid { grid-template-columns: 1fr; }
   .stat-row { grid-template-columns: repeat(2, 1fr); }
-  .phase-pipe, .rm-line { grid-template-columns: 1fr; gap: 8px; }
-  .phase-connector, .rm-link { display: none; }
 }
 
 /* ── App shell layout (React router version) ── */
@@ -2189,7 +1868,8 @@ code, kbd {
     grid-template-columns: repeat(2, 1fr);
   }
   .dom-prog,
-  .today {
+  .dash-mocks,
+  .dash-study {
     grid-column: 1 / -1;
   }
   .hero {
@@ -2233,30 +1913,11 @@ code, kbd {
     display: none;
   }
 
-  /* ── Study Plan ── */
-  .phase-head {
-    grid-template-columns: auto 1fr auto;
-    grid-template-rows: auto auto;
-    gap: 4px 14px;
-  }
-  .phase-num  { grid-area: 1 / 1; }
-  .phase-name { grid-area: 1 / 2; }
-  .phase-head .exp-chev { grid-area: 1 / 3; }
-  .phase-week { display: none; }
-  .phase-goal { display: none; }
-  .phase-head .pill { display: none; }
-
-  /* ── Courses ── */
+  /* ── Filter chips (Key Concepts, results review) ── */
   .filter-row {
     flex-wrap: wrap;
   }
-  /* Fix inconsistent mark-done button size — .btn has width:100%, .btn-done has width:auto */
-  .course-top .btn {
-    width: auto;
-    min-width: 90px;
-    padding: 7px 12px;
-    font-size: 13px;
-  }
+  /* ── Modals ── */
   .modal-veil {
     padding: 0;
     align-items: flex-end;
@@ -2266,11 +1927,6 @@ code, kbd {
     max-height: 90vh;
     width: 100%;
     max-width: 100%;
-  }
-
-  /* ── Projects ── */
-  .proj-grid {
-    grid-template-columns: 1fr;
   }
 
   /* ── Domain Deep Dive ── */

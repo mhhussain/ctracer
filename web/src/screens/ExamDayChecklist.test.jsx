@@ -4,12 +4,32 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import ExamDayChecklist from './ExamDayChecklist'
 import { clearProgress, saveProgress } from '../lib/storage'
-import { COURSES, PROJECTS } from '../data/index'
+import { addLocalAttempt, clearExamStorage } from '../lib/examStorage'
+import { BANK_VERSION } from '../lib/examEngine'
+import { PAPERS } from '../data/papers.generated'
 
 const wrap = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>)
 
+// Signed out, so attempts come from localStorage via examStorage.
+function v2Attempt(paperId, scaled, mode = 'practice') {
+  return {
+    id: `${paperId}-${scaled}-${mode}`,
+    bankVersion: BANK_VERSION,
+    mode,
+    paperId,
+    submitted: true,
+    submittedAt: Date.now(),
+    score: { bankVersion: BANK_VERSION, scaled, pass: scaled >= 720, perDomain: {} },
+  }
+}
+
+const satAll = () => PAPERS.forEach((p) => addLocalAttempt(v2Attempt(p.id, 650)))
+
 describe('ExamDayChecklist', () => {
-  beforeEach(() => clearProgress())
+  beforeEach(() => {
+    clearProgress()
+    clearExamStorage()
+  })
 
   it('renders the exam logistics hero card', () => {
     wrap(<ExamDayChecklist />)
@@ -19,11 +39,23 @@ describe('ExamDayChecklist', () => {
     expect(screen.getByText('720 / 1000')).toBeInTheDocument()
   })
 
-  it('renders all 9 checklist items', () => {
+  it('renders the mock exam checklist items', () => {
     wrap(<ExamDayChecklist />)
-    expect(screen.getByText('All 4 Partner Network courses complete')).toBeInTheDocument()
-    expect(screen.getByText('All 5 projects built')).toBeInTheDocument()
-    expect(screen.getByText('Practice questions scoring 80%+')).toBeInTheDocument()
+    expect(screen.getByText('Sat all 5 mock exams')).toBeInTheDocument()
+    expect(screen.getByText('Scored 720 or more on a timed mock')).toBeInTheDocument()
+    expect(screen.getByText('Reviewed every missed question in your mock results')).toBeInTheDocument()
+    expect(screen.queryByText(/Partner Network courses/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/projects built/)).not.toBeInTheDocument()
+  })
+
+  it('what to expect follows the exam facts and makes no pass-rate claim', () => {
+    wrap(<ExamDayChecklist />)
+    expect(screen.getByText(/each sitting uses 4 of the 6 scenario/)).toBeInTheDocument()
+    expect(screen.getByText(/multiple response/)).toBeInTheDocument()
+    expect(screen.getByText('60 items in 120 minutes')).toBeInTheDocument()
+    expect(screen.getByText(/you need 720 to pass/)).toBeInTheDocument()
+    expect(screen.getByText(/No reference materials allowed/)).toBeInTheDocument()
+    expect(screen.queryByText(/first attempt/)).not.toBeInTheDocument()
   })
 
   it('shows 0% ready when nothing is done', () => {
@@ -32,44 +64,45 @@ describe('ExamDayChecklist', () => {
     expect(screen.getByText('0 / 9 ready')).toBeInTheDocument()
   })
 
-  it('x1 is unchecked when no partner courses are complete', () => {
+  it('x1 is unchecked until every mock exam has been sat', () => {
+    PAPERS.slice(1).forEach((p) => addLocalAttempt(v2Attempt(p.id, 650)))
     wrap(<ExamDayChecklist />)
-    // x1 is the first checkbox (auto-derived)
     const checkboxes = screen.getAllByRole('checkbox')
     expect(checkboxes[0]).not.toBeChecked()
   })
 
-  it('x1 is checked when all partner courses are complete', () => {
-    const partnerCourses = COURSES.filter((c) => c.partnerRequired)
-    const courses = Object.fromEntries(partnerCourses.map((c) => [c.id, true]))
-    saveProgress(null, { courses, projects: {}, tasks: {}, exam_day: {}, practiceScore: null })
-
+  it('x1 is checked when all mock exams have been sat', () => {
+    satAll()
     wrap(<ExamDayChecklist />)
     const checkboxes = screen.getAllByRole('checkbox')
     expect(checkboxes[0]).toBeChecked()
   })
 
-  it('x2 is unchecked when no projects are complete', () => {
+  it('x2 is unchecked with no timed pass', () => {
+    addLocalAttempt(v2Attempt('p1', 690, 'timed'))
+    addLocalAttempt(v2Attempt('p2', 800, 'practice'))
     wrap(<ExamDayChecklist />)
     const checkboxes = screen.getAllByRole('checkbox')
     expect(checkboxes[1]).not.toBeChecked()
   })
 
-  it('x2 is checked when all projects are complete', () => {
-    const projects = Object.fromEntries(PROJECTS.map((p) => [p.id, 'complete']))
-    saveProgress(null, { courses: {}, projects, tasks: {}, exam_day: {}, practiceScore: null })
-
+  it('x2 is checked after a timed mock scored 720 or more', () => {
+    addLocalAttempt(v2Attempt('p3', 720, 'timed'))
     wrap(<ExamDayChecklist />)
     const checkboxes = screen.getAllByRole('checkbox')
     expect(checkboxes[1]).toBeChecked()
   })
 
-  it('x2 is unchecked when some projects are only in_progress', () => {
-    const projects = Object.fromEntries(PROJECTS.map((p) => [p.id, 'in_progress']))
-    saveProgress(null, { courses: {}, projects, tasks: {}, exam_day: {}, practiceScore: null })
-
+  it('old progress with courses and projects no longer ticks x1 or x2', () => {
+    saveProgress(null, {
+      courses: { c1: true, c2: true, c3: true, c4: true },
+      projects: { pr1: 'complete', pr2: 'complete', pr3: 'complete', pr4: 'complete', pr5: 'complete' },
+      tasks: {},
+      exam_day: {},
+    })
     wrap(<ExamDayChecklist />)
     const checkboxes = screen.getAllByRole('checkbox')
+    expect(checkboxes[0]).not.toBeChecked()
     expect(checkboxes[1]).not.toBeChecked()
   })
 
@@ -78,6 +111,7 @@ describe('ExamDayChecklist', () => {
     // x3 is the third checkbox (index 2), a manual item
     const checkboxes = screen.getAllByRole('checkbox')
     expect(checkboxes[2]).not.toBeChecked()
+    expect(checkboxes[2]).not.toBeDisabled()
     await userEvent.click(checkboxes[2])
     expect(checkboxes[2]).toBeChecked()
   })
@@ -90,11 +124,10 @@ describe('ExamDayChecklist', () => {
   })
 
   it('shows 100% ready and is-ready class when all items are done', () => {
-    const partnerCourses = COURSES.filter((c) => c.partnerRequired)
-    const courses = Object.fromEntries(partnerCourses.map((c) => [c.id, true]))
-    const projects = Object.fromEntries(PROJECTS.map((p) => [p.id, 'complete']))
+    satAll()
+    addLocalAttempt(v2Attempt('p1', 760, 'timed'))
     const exam_day = { x3: true, x4: true, x5: true, x6: true, x7: true, x8: true, x9: true }
-    saveProgress(null, { courses, projects, tasks: {}, exam_day, practiceScore: null })
+    saveProgress(null, { exam_day, practiceScore: null, examDate: null })
 
     wrap(<ExamDayChecklist />)
     expect(screen.getByText('100%')).toBeInTheDocument()
