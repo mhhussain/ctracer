@@ -19,8 +19,8 @@ jobs:
 
       - name: Validate question bank
         run: |
-          node data/v2/validate.mjs
-          node data/v2/export.mjs --check
+          node data/exams/validate.mjs
+          node data/exams/export.mjs --check
 
       - name: Install dependencies
         run: npm install

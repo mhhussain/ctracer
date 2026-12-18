@@ -1,4 +1,4 @@
-// data/v2/bank.mjs — the v2 scenario bank: every paper in order.
+// data/exams/ccar-f/bank.mjs — the CCAR-F scenario bank: every paper in order.
 import p1 from './papers/p1.mjs'
 import p2 from './papers/p2.mjs'
 import p3 from './papers/p3.mjs'

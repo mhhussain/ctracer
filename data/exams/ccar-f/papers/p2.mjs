@@ -1,4 +1,4 @@
-// data/v2/papers/p2.mjs: original practice paper 2 for bank v2 (see data/v2/AUTHORING.md).
+// data/exams/ccar-f/papers/p2.mjs: original practice paper 2 for bank v2 (see data/exams/AUTHORING.md).
 export default {
   paper: { id: 'p2', title: 'Mock exam 2', blurb: 'A bank onboarding engineers to a Java monorepo, an open-source geospatial library reviewing PRs in CI, a water utility’s support agent, and a venture-capital due-diligence research system.' },
   scenarios: [
