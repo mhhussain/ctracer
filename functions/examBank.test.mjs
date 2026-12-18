@@ -1,62 +1,61 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildTimedSession, scoreSession, buildPracticeQuestions } from './examBank.js'
+import { loadBank, buildPracticeExam, buildTimedSession, scoreTimedSession, cleanAnswers, DEFAULT_PAPER } from './examBank.js'
 
-// Minimal fixture bank in the new shape (2 questions, distinct domains).
-const BANK = [
-  { id: 'd1-001', domain: 'd1', stem: ['S1a', 'S1b'], correctIndex: 0,
-    options: [
-      { practice: ['p-correct'], timed: ['t-correct'] },
-      { practice: ['p-wrong1'], timed: ['t-wrong1'] },
-      { practice: ['p-wrong2'], timed: ['t-wrong2'] },
-      { practice: ['p-wrong3'], timed: ['t-wrong3'] },
-    ], explanation: 'because-1' },
-  { id: 'd2-001', domain: 'd2', stem: ['S2a', 'S2b'], correctIndex: 2,
-    options: [
-      { practice: ['p-w'], timed: ['t-w'] },
-      { practice: ['p-x'], timed: ['t-x'] },
-      { practice: ['p-correct2'], timed: ['t-correct2'] },
-      { practice: ['p-z'], timed: ['t-z'] },
-    ], explanation: 'because-2' },
-]
+const bank = loadBank()
 
-test('buildTimedSession sanitized leaks no answer key and uses timed wordings', () => {
-  const { instances, sanitized } = buildTimedSession(BANK)
-  assert.equal(sanitized.length, 2)
-  for (const q of sanitized) {
-    assert.equal(q.opts.length, 4)
-    for (const o of q.opts) {
-      assert.equal('correct' in o, false)          // no key
-      assert.match(o.text, /^t-/)                   // timed wordings only
-    }
-  }
-  // instances retain the key + explanation server-side
-  for (const inst of instances) {
-    assert.equal(typeof inst.correctOrigIdx, 'number')
-    assert.equal(typeof inst.explanation, 'string')
+test('bank.json holds five 60-question papers', () => {
+  assert.equal(bank.length, 5)
+  for (const p of bank) assert.equal(p.questions.length, 60)
+})
+
+test('timed session leaks no answer key or rationale', () => {
+  const { paperId, qids, sanitized } = buildTimedSession(bank, 'p2')
+  assert.equal(paperId, 'p2')
+  assert.equal(qids.length, 60)
+  assert.equal(sanitized.scenarios.length, 4)
+  const json = JSON.stringify(sanitized)
+  assert.equal(/"correct"|"why"|"explanation"|"docsNote"/.test(json), false)
+})
+
+test('defaults to the first paper and rejects unknown papers', () => {
+  assert.equal(buildTimedSession(bank, undefined).paperId, DEFAULT_PAPER)
+  assert.throws(() => buildTimedSession(bank, 'p9'))
+})
+
+test('scoring: all keys correct gives 1000 and a pass; multi-select is all-or-nothing', () => {
+  const session = buildTimedSession(bank, 'p1')
+  const qs = bank[0].questions
+  const all = {}
+  qs.forEach((q, i) => { all[i] = q.correct })
+  const full = scoreTimedSession(bank, session, all)
+  assert.equal(full.score.correct, 60)
+  assert.equal(full.score.scaled, 1000)
+  assert.equal(full.score.pass, true)
+
+  const multiIdx = qs.findIndex((q) => q.type === 'multi')
+  const partial = { ...all, [multiIdx]: [qs[multiIdx].correct[0]] }
+  const res = scoreTimedSession(bank, session, partial)
+  assert.equal(res.score.correct, 59)
+  assert.equal(res.review[multiIdx].isCorrect, false)
+  assert.equal(typeof res.review[multiIdx].explanation, 'string')
+})
+
+test('empty submission scores zero and fails', () => {
+  const session = buildTimedSession(bank, 'p3')
+  const { score } = scoreTimedSession(bank, session, {})
+  assert.equal(score.scaled, 0)
+  assert.equal(score.pass, false)
+})
+
+test('practice exam carries the key and rationale', () => {
+  const set = buildPracticeExam(bank, 'p4')
+  for (const q of set.questions) {
+    assert.equal(q.opts.filter((o) => o.correct).length, q.select)
+    assert.ok(q.explanation)
   }
 })
 
-test('scoreSession scores against the stored key and returns explanations', () => {
-  const { instances } = buildTimedSession(BANK)
-  // answer every question with its correct display position
-  const answers = {}
-  instances.forEach((inst, i) => { answers[i] = inst.optOrder.indexOf(inst.correctOrigIdx) })
-  const { score, review } = scoreSession(instances, answers)
-  assert.equal(score.correct, 2)
-  assert.equal(score.total, 2)
-  assert.equal(score.pct, 100)
-  assert.equal(review[0].isCorrect, true)
-  assert.equal(typeof review[0].explanation, 'string')
-})
-
-test('buildPracticeQuestions exposes exactly one correct option + explanation', () => {
-  const qs = buildPracticeQuestions(BANK)
-  assert.equal(qs.length, 2)
-  for (const q of qs) {
-    assert.equal(q.opts.length, 4)
-    assert.equal(q.opts.filter((o) => o.correct).length, 1)  // exactly one correct
-    assert.match(q.opts[0].text, /^p-/)                       // practice wordings
-    assert.equal(typeof q.explanation, 'string')
-  }
+test('cleanAnswers drops out-of-range indexes and normalises', () => {
+  assert.deepEqual(cleanAnswers({ 0: 2, 1: [3, 1, 1], 99: 0, x: 1, 2: [] }, 60), { 0: [2], 1: [1, 3] })
 })

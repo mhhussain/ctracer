@@ -1,5 +1,16 @@
-import { REFERENCE, ANTI_PATTERNS_ALL } from "../data/index.js";
+import { useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
+import { REFERENCE, ANTI_PATTERNS_ALL, DOMAINS } from "../data/index.js";
+import { GLOSSARY, DECISION_RULES, EXAM_TRAPS } from "../data/curriculum.js";
 import Card from '../components/Card';
+import DomainTag from '../components/DomainTag';
+
+const DOMAIN_MAP = Object.fromEntries(DOMAINS.map((d) => [d.id, d]));
+const DOMAIN_ORDER = Object.fromEntries(DOMAINS.map((d, i) => [d.id, i]));
+// Glossary sorted by domain (guide order), keeping the authored order inside each domain.
+const GLOSSARY_SORTED = GLOSSARY
+  .map((g, i) => ({ ...g, i }))
+  .sort((a, b) => (DOMAIN_ORDER[a.domain] - DOMAIN_ORDER[b.domain]) || (a.i - b.i));
 
 function PatternIcon({ name }) {
   if (name === "Parallelization") {
@@ -62,11 +73,127 @@ function PatternIcon({ name }) {
 }
 
 export default function KeyConcepts() {
+  const [params, setParams] = useSearchParams();
+  const domainParam = params.get("domain");
+  const filter = DOMAIN_MAP[domainParam] ? domainParam : "all";
+  const query = params.get("q") ?? "";
+
+  const setParam = (key, value) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true });
+  };
+
+  const terms = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return GLOSSARY_SORTED.filter(
+      (g) =>
+        (filter === "all" || g.domain === filter) &&
+        (!q || g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q)),
+    );
+  }, [filter, query]);
+
+  const ruleDomains = filter === "all" ? DOMAINS : [DOMAIN_MAP[filter]];
+
   return (
     <div className="screen ref-screen">
       <div className="ref-toolrow">
         <span className="pill pill-warn">No docs allowed during exam</span>
         <span className="pill pill-dim">Print to PDF · ⌘P</span>
+      </div>
+
+      {/* Glossary */}
+      <Card className="lr-gloss">
+        <div className="card-head lr-gloss-head">
+          <h3>Glossary <span className="pill pill-dim">{terms.length} of {GLOSSARY.length} terms</span></h3>
+          <input
+            type="search"
+            className="input lr-search"
+            placeholder="Search terms and definitions"
+            aria-label="Search glossary"
+            value={query}
+            onChange={(e) => setParam("q", e.target.value)}
+          />
+        </div>
+        <div className="filter-row lr-filter-row" role="group" aria-label="Filter by domain">
+          <button
+            className={`chip${filter === "all" ? " is-active" : ""}`}
+            aria-pressed={filter === "all"}
+            onClick={() => setParam("domain", null)}
+          >
+            All
+          </button>
+          {DOMAINS.map((d) => (
+            <button
+              key={d.id}
+              className={`chip${filter === d.id ? " is-active" : ""}`}
+              aria-pressed={filter === d.id}
+              onClick={() => setParam("domain", d.id)}
+            >
+              D{d.num} {d.short}
+            </button>
+          ))}
+        </div>
+        {terms.length === 0 ? (
+          <p className="muted-sm">No terms match “{query}”.</p>
+        ) : (
+          <dl className="lr-gloss-grid">
+            {terms.map((g) => (
+              <div key={g.term} className="lr-gloss-item">
+                <dt>
+                  <span className="lr-gloss-term">{g.term}</span>
+                  <DomainTag domain={DOMAIN_MAP[g.domain]} />
+                </dt>
+                <dd>{g.def}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </Card>
+
+      {/* Decision rules + traps, following the same domain filter */}
+      <div className="lr-two lr-gap-b">
+        <Card className="lr-card">
+          <h3>Decision rules</h3>
+          <p className="muted-sm">If the scenario says this, the answer is usually that.</p>
+          {ruleDomains.map((d) => (
+            <div key={d.id} className="lr-group">
+              {filter === "all" && (
+                <div className="col-head lr-group-head"><DomainTag domain={d} /> {d.short}</div>
+              )}
+              <table className="ref-tab lr-rules-tab">
+                <tbody>
+                  {(DECISION_RULES[d.id] ?? []).map((r) => (
+                    <tr key={r.when}>
+                      <td>{r.when}</td>
+                      <td className="ref-use">{r.then}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+        </Card>
+        <Card className="lr-card">
+          <h3>Exam traps</h3>
+          <p className="muted-sm">Tempting answers that are wrong, and what to pick instead.</p>
+          {ruleDomains.map((d) => (
+            <div key={d.id} className="lr-group">
+              {filter === "all" && (
+                <div className="col-head lr-group-head"><DomainTag domain={d} /> {d.short}</div>
+              )}
+              <ul className="lr-trap-list">
+                {(EXAM_TRAPS[d.id] ?? []).map((t) => (
+                  <li key={t.trap}>
+                    <div className="lr-trap"><span className="anti-x">✕</span>{t.trap}</div>
+                    <div className="lr-instead"><span className="lr-ok">✓</span>{t.instead}</div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </Card>
       </div>
 
       <div className="ref-grid">
@@ -90,7 +217,7 @@ export default function KeyConcepts() {
         <Card className="ref-card ref-models">
           <div className="ref-card-head">
             <span className="ref-num">02</span>
-            <h3>Model comparison</h3>
+            <h3>Model tiers</h3>
           </div>
           <table className="ref-tab">
             <thead>
@@ -99,17 +226,15 @@ export default function KeyConcepts() {
                 <th>Cost</th>
                 <th>Speed</th>
                 <th>Best for</th>
-                <th>Context</th>
               </tr>
             </thead>
             <tbody>
-              {REFERENCE.models.map(({ name, cost, speed, use, ctx }) => (
+              {REFERENCE.models.map(({ name, cost, speed, use }) => (
                 <tr key={name}>
                   <td><strong>{name}</strong></td>
                   <td>{cost}</td>
                   <td>{speed}</td>
                   <td className="ref-use">{use}</td>
-                  <td><code>{ctx}</code></td>
                 </tr>
               ))}
             </tbody>
@@ -137,11 +262,11 @@ export default function KeyConcepts() {
         <Card className="ref-card ref-cc">
           <div className="ref-card-head">
             <span className="ref-num">04</span>
-            <h3>Claude Code hierarchy</h3>
+            <h3>Claude Code configuration</h3>
           </div>
           <div className="cc-grid">
             <div>
-              <div className="col-head">CLAUDE.md levels</div>
+              <div className="col-head">CLAUDE.md levels (all concatenate)</div>
               <ul className="cc-list">
                 {REFERENCE.claudeCode.claudeMd.map(({ level, path, desc }) => (
                   <li key={level}>
@@ -152,7 +277,7 @@ export default function KeyConcepts() {
               </ul>
             </div>
             <div>
-              <div className="col-head">Settings files</div>
+              <div className="col-head">Config files</div>
               <ul className="cc-list">
                 {REFERENCE.claudeCode.settings.map(({ k, v }) => (
                   <li key={k}>
@@ -161,7 +286,7 @@ export default function KeyConcepts() {
                   </li>
                 ))}
               </ul>
-              <div className="col-head mt-12">Hook types</div>
+              <div className="col-head mt-12">Hook events</div>
               <div className="kbd-row">
                 {REFERENCE.claudeCode.hooks.map((hookName) => (
                   <kbd key={hookName} className="kbd">{hookName}</kbd>

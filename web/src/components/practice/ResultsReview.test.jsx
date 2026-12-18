@@ -1,59 +1,87 @@
 // web/src/components/practice/ResultsReview.test.jsx
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import ResultsReview from './ResultsReview'
+import { normalizeAttempt } from '../../lib/attemptModel'
 
 const noop = () => {}
+const props = { posted: null, onPost: noop, onRetake: noop, onHome: noop, onLeaderboard: noop }
 
 const perDomain = {
-  d1: { correct: 1, total: 1 },
-  d2: { correct: 0, total: 1 },
-  d3: { correct: 0, total: 0 },
-  d4: { correct: 0, total: 0 },
-  d5: { correct: 0, total: 0 },
+  d1: { correct: 1, total: 1 }, d2: { correct: 0, total: 1 },
+  d3: { correct: 0, total: 0 }, d4: { correct: 0, total: 0 }, d5: { correct: 0, total: 0 },
 }
 
-// A timed attempt as it exists in memory right after submitExam returns:
-// server-resolved instances (no answer key) + a server-provided review.
-function timedAttempt() {
+// A v2 timed attempt right after submitExam: sanitized instances + server review.
+function v2TimedAttempt() {
   return {
-    mode: 'timed',
-    score: { correct: 1, total: 2, pct: 50, pass: false, perDomain },
-    answers: { 0: 1, 1: 0 },
+    mode: 'timed', bankVersion: 2, paperId: 'p1', paperTitle: 'Mock exam 1',
+    scenarios: [{ id: 'p1-s1', title: 'Support agent' }],
+    score: {
+      bankVersion: 2, correct: 1, total: 2, pct: 50, scaled: 270, pass: false, perDomain,
+      points: { d1: 270, d2: 0, d3: 0, d4: 0, d5: 0 }, perScenario: { 'p1-s1': { correct: 1, total: 2 } },
+    },
+    answers: { 0: [1], 1: [0, 2] },
+    flags: { 1: true },
     instances: [
-      { qid: 'tq1', domain: 'd1', _serverResolved: true, stem: 'Stem one?', opts: [{ text: 'A1' }, { text: 'B1' }] },
-      { qid: 'tq2', domain: 'd2', _serverResolved: true, stem: 'Stem two?', opts: [{ text: 'A2' }, { text: 'B2' }] },
+      { qid: 'p1-q01', scenarioId: 'p1-s1', domain: 'd1', task: '1.1', type: 'single', select: 1,
+        situation: 'Situation one.', prompt: 'Prompt one?', opts: [{ text: 'A1' }, { text: 'B1' }, { text: 'C1' }, { text: 'D1' }] },
+      { qid: 'p1-q02', scenarioId: 'p1-s1', domain: 'd2', task: '2.2', type: 'multi', select: 2,
+        situation: 'Situation two.', prompt: 'Prompt two? Choose two.', opts: ['A2', 'B2', 'C2', 'D2', 'E2'].map((text) => ({ text })) },
     ],
     review: [
-      { idx: 0, qid: 'tq1', domain: 'd1', correctDisplayPos: 1, selectedPos: 1, isCorrect: true, explanation: 'Because one.' },
-      { idx: 1, qid: 'tq2', domain: 'd2', correctDisplayPos: 1, selectedPos: 0, isCorrect: false, explanation: 'Because two.' },
+      { idx: 0, selected: [1], correct: [1], isCorrect: true, why: ['w', 'Right because.', 'w', 'w'], explanation: 'Because one.', docsNote: null },
+      { idx: 1, selected: [0, 2], correct: [0, 3], isCorrect: false, why: ['a', 'b', 'Wrong because.', 'd', 'e'], explanation: 'Because two.', docsNote: 'Docs differ.' },
     ],
   }
 }
 
-describe('ResultsReview — timed (server-resolved)', () => {
-  it('renders per-question review from the server review without crashing', () => {
-    render(<ResultsReview attempt={timedAttempt()} posted={null} onPost={noop} onRetake={noop} onHome={noop} onLeaderboard={noop} />)
-    // server-resolved stems + option text render
-    expect(screen.getByText('Stem one?')).toBeInTheDocument()
-    expect(screen.getByText('B1')).toBeInTheDocument()
-    // explanation from the server review is shown
-    expect(screen.getByText('Because one.')).toBeInTheDocument()
-    // correct/incorrect badges derive from review.isCorrect
+describe('ResultsReview: v2 scenario attempts', () => {
+  it('shows the scaled score, scenario context, per-option rationale and docs notes', () => {
+    render(<ResultsReview attempt={v2TimedAttempt()} {...props} />)
+    expect(screen.getByText('270')).toBeInTheDocument()
+    expect(screen.getByText(/scaled score of 270 out of 1000/)).toBeInTheDocument()
+    expect(screen.getByText('Situation two.')).toBeInTheDocument()
+    expect(screen.getByText('Wrong because.')).toBeInTheDocument()
+    expect(screen.getByText('Docs differ.')).toBeInTheDocument()
     expect(screen.getByText('✓ Correct')).toBeInTheDocument()
     expect(screen.getByText('✕ Incorrect')).toBeInTheDocument()
+    expect(screen.getByText('Post to leaderboard →')).toBeInTheDocument()
+  })
+
+  it('filters to flagged questions', async () => {
+    const u = userEvent.setup()
+    render(<ResultsReview attempt={v2TimedAttempt()} {...props} />)
+    await u.click(screen.getByRole('button', { name: 'Flagged' }))
+    expect(screen.queryByText('Prompt one?')).not.toBeInTheDocument()
+    expect(screen.getByText('Prompt two? Choose two.')).toBeInTheDocument()
+  })
+
+  it('hides leaderboard posting for preview runs scored in the browser', () => {
+    render(<ResultsReview attempt={{ ...v2TimedAttempt(), localOnly: true }} {...props} />)
+    expect(screen.queryByText('Post to leaderboard →')).not.toBeInTheDocument()
+  })
+})
+
+describe('ResultsReview: attempts from the old bank', () => {
+  it('renders an old practice attempt with remapped domains', () => {
+    const old = normalizeAttempt({
+      mode: 'practice',
+      score: { correct: 1, total: 1, pct: 100, pass: true, perDomain: { d1: { correct: 0, total: 0 }, d2: { correct: 1, total: 1 }, d3: { correct: 0, total: 0 }, d4: { correct: 0, total: 0 }, d5: { correct: 0, total: 0 } } },
+      answers: { 0: 0 },
+      instances: [{ qid: 'x', domain: 'd2', stem: 'Old stem?', opts: [{ text: 'Yes', correct: true }, { text: 'No', correct: false }], explanation: 'Old because.' }],
+    })
+    expect(old.instances[0].domain).toBe('d3') // old d2 was Claude Code, now d3
+    render(<ResultsReview attempt={old} {...props} />)
+    expect(screen.getByText('Old stem?')).toBeInTheDocument()
+    expect(screen.getByText('✓ Correct')).toBeInTheDocument()
+    expect(screen.getByText(/old question bank/)).toBeInTheDocument()
   })
 
   it('degrades gracefully for a history attempt that has no instances/review', () => {
-    const historyAttempt = {
-      mode: 'timed',
-      score: { correct: 1, total: 2, pct: 50, pass: false, perDomain },
-      // no instances, no review (only the score summary is persisted server-side)
-    }
-    render(<ResultsReview attempt={historyAttempt} posted={null} onPost={noop} onRetake={noop} onHome={noop} onLeaderboard={noop} />)
-    // score summary still renders
-    expect(screen.getByText('Not yet — keep going')).toBeInTheDocument()
-    // per-question section shows the unavailable note instead of crashing
+    render(<ResultsReview attempt={{ mode: 'timed', score: { correct: 1, total: 2, pct: 50, pass: false, perDomain } }} {...props} />)
+    expect(screen.getByText('Not yet, keep going')).toBeInTheDocument()
     expect(screen.getByText(/Question breakdown unavailable/i)).toBeInTheDocument()
   })
 })

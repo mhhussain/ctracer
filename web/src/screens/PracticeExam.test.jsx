@@ -27,64 +27,79 @@ vi.mock('firebase/firestore', () => ({
 
 // Mock functions so firebase.js init (getFunctions + connectFunctionsEmulator)
 // and the exam callables don't require a live backend in tests.
-vi.mock('firebase/functions', () => ({
-  getFunctions: vi.fn(() => ({})),
-  connectFunctionsEmulator: vi.fn(),
-  httpsCallable: vi.fn(() => vi.fn(async () => ({
-    data: {
-      questions: Array.from({ length: 60 }, (_, i) => ({
-        qid: `q${i}`, domain: 'd1', stem: 'Stem?',
-        opts: [
-          { text: 'A', correct: true }, { text: 'B', correct: false },
-          { text: 'C', correct: false }, { text: 'D', correct: false },
-        ],
-        explanation: 'because',
-      })),
-    },
-  }))),
-}))
+// Mock functions so firebase.js init (getFunctions + connectFunctionsEmulator)
+// and the exam callables don't require a live backend. getPracticeExam returns
+// a real v2 paper built by the shared engine.
+vi.mock('firebase/functions', async () => {
+  const { BANK } = await import('../../../data/v2/bank.mjs')
+  const { practiceSet } = await import('../../../data/v2/engine.mjs')
+  return {
+    getFunctions: vi.fn(() => ({})),
+    connectFunctionsEmulator: vi.fn(),
+    httpsCallable: vi.fn(() => vi.fn(async (req) => ({ data: practiceSet(BANK, req?.paperId || 'p1') }))),
+  }
+})
 
 const wrap = (ui) => render(<AuthProvider><MemoryRouter>{ui}</MemoryRouter></AuthProvider>)
 
 describe('PracticeExam', () => {
   beforeEach(() => clearExamStorage())
 
-  it('renders the hub with both modes', () => {
+  it('renders the hub with both modes and the five papers', () => {
     wrap(<PracticeExam />)
     expect(screen.getByText('Timed Exam')).toBeInTheDocument()
     expect(screen.getByText('Practice')).toBeInTheDocument()
+    for (let n = 1; n <= 5; n++) expect(screen.getByText(`Mock exam ${n}`)).toBeInTheDocument()
   })
 
-  it('gates timed mode behind sign-in when signed out', () => {
-    wrap(<PracticeExam />)
-    expect(screen.getByText(/Sign in to start/i)).toBeInTheDocument()
-  })
-
-  it('starts a practice attempt and shows the runner', async () => {
+  it('gates timed mode behind sign-in when signed out', async () => {
     const u = userEvent.setup()
     wrap(<PracticeExam />)
-    await u.click(screen.getByRole('button', { name: /Start practice/i }))
+    await u.click(screen.getByRole('radio', { name: /Timed Exam/i }))
+    expect(screen.getAllByText(/Sign in to start/i).length).toBe(5)
+  })
+
+  it('starts a practice paper and shows the scenario with the first question', async () => {
+    const u = userEvent.setup()
+    wrap(<PracticeExam />)
+    await u.click(screen.getAllByRole('button', { name: /Start practice/i })[1])
     expect(await screen.findByText(/of 60/i)).toBeInTheDocument()
+    expect(screen.getByText(/Scenario 1 of 4/)).toBeInTheDocument()
+    expect(document.querySelector('.pe-q-situation')).toBeTruthy()
+    expect(document.querySelector('.pe-run-paper').textContent).toBe('Mock exam 2')
   })
 
-  it('reveals instant feedback after answering in practice mode', async () => {
+  it('reveals instant feedback with per-option rationale after answering', async () => {
     const u = userEvent.setup()
     wrap(<PracticeExam />)
-    await u.click(screen.getByRole('button', { name: /Start practice/i }))
-    await screen.findByText(/of 60/i) // wait for async questions to load
-    const options = screen.getAllByText(/A|B|C|D/).length // sanity that options rendered
-    expect(options).toBeGreaterThan(0)
-    // click the first option card (letter A)
-    const firstOpt = document.querySelector('.pe-opt')
-    await u.click(firstOpt)
-    // feedback panel appears (Correct / Not quite)
+    await u.click(screen.getAllByRole('button', { name: /Start practice/i })[0])
+    await screen.findByText(/of 60/i)
+    await u.click(document.querySelector('.pe-opt'))
+    expect(document.querySelector('.pe-feedback')).toBeTruthy()
+    expect(document.querySelectorAll('.pe-opt-why').length).toBe(4)
+  })
+
+  it('multi-response questions need the stated number of picks and a Check', async () => {
+    const u = userEvent.setup()
+    wrap(<PracticeExam />)
+    await u.click(screen.getAllByRole('button', { name: /Start practice/i })[0])
+    await screen.findByText(/of 60/i)
+    // walk to the first multi-response question
+    while (!document.querySelector('.pe-q-multi')) {
+      await u.click(screen.getByRole('button', { name: /Skip|Next/ }))
+    }
+    const need = /Choose three/.test(document.querySelector('.pe-q-multi').textContent) ? 3 : 2
+    const opts = document.querySelectorAll('.pe-opt')
+    expect(opts.length).toBe(5)
+    for (let k = 0; k < need; k++) await u.click(opts[k])
+    expect(document.querySelector('.pe-feedback')).toBeNull()
+    await u.click(screen.getByRole('button', { name: 'Check answer' }))
     expect(document.querySelector('.pe-feedback')).toBeTruthy()
   })
 
   it('shows an empty leaderboard banner state and the seeded board', async () => {
     const u = userEvent.setup()
     wrap(<PracticeExam />)
-    // Two buttons match /Leaderboard/i (tab + hub shortcut); click the tab (first one)
     await u.click(screen.getAllByRole('button', { name: /Leaderboard/i })[0])
     expect(screen.getByText(/No timed score yet/i)).toBeInTheDocument()
     expect(screen.getByText('agentsmith')).toBeInTheDocument()

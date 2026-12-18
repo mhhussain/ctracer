@@ -1,4 +1,5 @@
-export default function ScoreRing({ pct, pass, size = 132, label = true }) {
+// pct drives the arc; display overrides the centre text (e.g. a scaled score).
+export default function ScoreRing({ pct, pass, size = 132, label = true, display = null, sub = null }) {
   const r = (size - 20) / 2;
   const c = 2 * Math.PI * r;
   const off = c - (pct / 100) * c;
@@ -17,7 +18,8 @@ export default function ScoreRing({ pct, pass, size = 132, label = true }) {
       </svg>
       {label ? (
         <div className="pe-ring-lab">
-          <div className="pe-ring-num" style={{ color: stroke }}>{pct}%</div>
+          <div className="pe-ring-num" style={{ color: stroke }}>{display ?? `${pct}%`}</div>
+          {sub ? <div className="pe-ring-sub">{sub}</div> : null}
           <div className={`pe-ring-tag ${pass ? "is-pass" : "is-fail"}`}>{pass ? "PASS" : "FAIL"}</div>
         </div>
       ) : null}

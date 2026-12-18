@@ -1,5 +1,5 @@
-// data/validateBank.mjs
-// Structural validator for the exam question bank. Run: node data/validateBank.mjs
+// data/legacy/validateBank.mjs (legacy, unused)
+// Structural validator for the exam question bank. Run: node data/legacy/validateBank.mjs
 // Pass --complete to also require the full 60-question blueprint (final gate).
 import { QUESTIONS, BLUEPRINT, TOPICS } from './examQuestionBank.mjs'
 

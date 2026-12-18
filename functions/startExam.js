@@ -1,7 +1,7 @@
 // functions/startExam.js
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
 import { getFirestore, FieldValue } from 'firebase-admin/firestore'
-import { loadBank, buildTimedSession } from './examBank.js'
+import { loadBank, buildTimedSession, BANK_VERSION } from './examBank.js'
 
 export const startExam = onCall({ invoker: 'public' }, async (req) => {
   const mode = req.data?.mode
@@ -12,17 +12,22 @@ export const startExam = onCall({ invoker: 'public' }, async (req) => {
     throw new HttpsError('unauthenticated', 'Timed exams require sign-in')
   }
 
-  const bank = await loadBank()
-  const { instances, sanitized } = buildTimedSession(bank)
-  const db = getFirestore()
-  const ref = await db.collection('exam_sessions').add({
-    uid: req.auth?.uid || null,
+  let session
+  try {
+    session = buildTimedSession(loadBank(), req.data?.paperId)
+  } catch {
+    throw new HttpsError('invalid-argument', 'unknown paper')
+  }
+  const ref = await getFirestore().collection('exam_sessions').add({
+    uid: req.auth.uid,
     mode,
-    instances,            // full instances incl. answer key — server only
+    bankVersion: BANK_VERSION,
+    paperId: session.paperId,
+    qids: session.qids, // the key stays in bank.json on the server
     createdAt: FieldValue.serverTimestamp(),
-    durationMs: mode === 'timed' ? 120 * 60 * 1000 : null,
+    durationMs: 120 * 60 * 1000,
     submitted: false,
   })
 
-  return { sessionId: ref.id, mode, questions: sanitized } // no isCorrect leaves the server
+  return { sessionId: ref.id, mode, ...session.sanitized } // no answer key leaves the server
 })

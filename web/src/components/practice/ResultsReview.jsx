@@ -1,68 +1,72 @@
-import { useState } from 'react';
-import { PASS_PCT } from '../../lib/practiceEngine';
+import { useMemo, useState } from 'react';
+import { PASS_SCALED, TASK_STATEMENTS, DOMAINS_V2 } from '../../lib/examEngine';
+import { isV2, reviewRows } from '../../lib/attemptModel';
 import { DOMAINS } from '../../data/index';
 import ScoreRing from './ScoreRing';
 import DomainBars from './DomainBars';
 import DomainChip from './DomainChip';
 
+const LETTERS = ["A", "B", "C", "D", "E"];
+
 export default function ResultsReview({ attempt, posted, onPost, onRetake, onHome, onLeaderboard }) {
   const [filter, setFilter] = useState("all");
+  const [domain, setDomain] = useState("all");
   const score = attempt.score;
+  const v2 = isV2(attempt);
   const isTimed = attempt.mode === "timed";
-  const letters = ["A", "B", "C", "D"];
+  const canPost = isTimed && v2 && !attempt.localOnly;
 
-  // Timed attempts persisted to Firestore store only the score summary (the
-  // question instances carry the answer key and are intentionally not saved), so
-  // a timed attempt reopened from History has no per-question detail to rebuild.
-  const instances = attempt.instances ?? [];
-  const hasDetail = instances.length > 0;
+  // Timed attempts reopened from History keep only their score summary.
+  const rows = useMemo(() => reviewRows(attempt), [attempt]);
+  const hasDetail = rows.length > 0;
+  const scenarios = attempt.scenarios ?? [];
+  const scenTitle = (id) => scenarios.find((s) => s.id === id)?.title;
 
-  const rows = instances.map((inst, i) => {
-    if (isTimed) {
-      // Timed: answer key + result come from the server review payload.
-      const rev = attempt.review?.[i] ?? {};
-      const sel = rev.selectedPos == null ? undefined : rev.selectedPos;
-      return {
-        i, inst,
-        r: { stem: inst.stem, opts: inst.opts, explanation: rev.explanation },
-        sel, correctPos: rev.correctDisplayPos, isCorrect: !!rev.isCorrect, skipped: sel === undefined,
-      };
-    }
-    // Practice: instance carries opts[].correct + explanation (answers are public).
-    const sel = attempt.answers[i];
-    const correctPos = inst.opts.findIndex((o) => o.correct);
-    const isCorrect = sel === correctPos;
-    return {
-      i, inst,
-      r: { stem: inst.stem, opts: inst.opts, explanation: inst.explanation },
-      sel, correctPos, isCorrect, skipped: sel === undefined,
-    };
+  const shown = rows.filter((row) => {
+    if (domain !== "all" && row.inst.domain !== domain) return false;
+    if (filter === "incorrect") return !row.isCorrect;
+    if (filter === "skipped") return row.skipped;
+    if (filter === "flagged") return row.flagged;
+    return true;
   });
-  const shown = rows.filter((row) => (filter === "all" ? true : filter === "incorrect" ? !row.isCorrect : row.skipped));
+
+  const weakest = DOMAINS.map((d) => {
+    const r = score.perDomain?.[d.id];
+    return { d, pct: r?.total ? r.correct / r.total : null };
+  }).filter((x) => x.pct != null).sort((a, b) => a.pct - b.pct)[0];
 
   return (
     <div className="pe-results">
       <div className={`pe-res-hero ${score.pass ? "is-pass" : "is-fail"}`}>
         <div className="pe-res-hero-l">
-          <div className="pe-res-eyebrow">{isTimed ? "Timed exam" : "Practice"} · {score.total} questions</div>
-          <h2 className="pe-res-title">{score.pass ? "You passed" : "Not yet — keep going"}</h2>
+          <div className="pe-res-eyebrow">
+            {isTimed ? "Timed exam" : "Practice"}{attempt.paperTitle ? ` · ${attempt.paperTitle}` : ""} · {score.total} questions
+            {attempt.legacy ? " · old question bank" : ""}
+          </div>
+          <h2 className="pe-res-title">{score.pass ? "You passed" : "Not yet, keep going"}</h2>
           <p className="pe-res-sub">
-            {score.correct} of {score.total} correct. Pass line is {PASS_PCT}%.
-            {score.pass ? " Strong work — review the misses and lock it in." : " Focus your next session on the weakest domains below."}
+            {score.correct} of {score.total} correct
+            {v2 ? `, a scaled score of ${score.scaled} out of 1000. The pass mark is ${PASS_SCALED}.` : ` (${score.pct}%).`}
+            {weakest ? ` Your weakest domain was D${weakest.d.num} ${weakest.d.short}.` : ""}
           </p>
           <div className="pe-res-actions">
-            <button className="ghost-btn" onClick={onRetake}>Retake</button>
+            {!attempt.legacy ? <button className="ghost-btn" onClick={onRetake}>Retake</button> : null}
             <button className="ghost-btn" onClick={onHome}>Back to hub</button>
-            {isTimed && !posted ? (
+            {canPost && !posted ? (
               <button className="primary-btn" onClick={onPost}>Post to leaderboard →</button>
-            ) : isTimed && posted ? (
+            ) : canPost && posted ? (
               <button className="ghost-btn is-done" onClick={onLeaderboard}>✓ Posted · view board</button>
             ) : null}
           </div>
-          {!isTimed ? <div className="pe-res-note">Practice runs aren't eligible for the leaderboard — run a timed exam to compete.</div> : null}
+          {!isTimed ? <div className="pe-res-note">Practice runs aren't eligible for the leaderboard. Run a timed exam to compete.</div> : null}
+          {attempt.localOnly ? <div className="pe-res-note">This preview run was scored in your browser and isn't eligible for the leaderboard.</div> : null}
         </div>
         <div className="pe-res-hero-r">
-          <ScoreRing pct={score.pct} pass={score.pass} size={150} />
+          {v2 ? (
+            <ScoreRing pct={score.scaled / 10} pass={score.pass} size={150} display={String(score.scaled)} sub="/ 1000" />
+          ) : (
+            <ScoreRing pct={score.pct} pass={score.pass} size={150} />
+          )}
         </div>
       </div>
 
@@ -72,12 +76,35 @@ export default function ResultsReview({ attempt, posted, onPost, onRetake, onHom
           <DomainBars perDomain={score.perDomain} />
         </div>
         <div className="card pe-res-summary">
-          <div className="card-head"><h3>At a glance</h3></div>
-          <div className="pe-res-stats">
-            <div><div className="pe-res-stat-v">{score.correct}</div><div className="pe-res-stat-l">correct</div></div>
-            <div><div className="pe-res-stat-v">{score.total - score.correct}</div><div className="pe-res-stat-l">wrong / skipped</div></div>
-            <div><div className="pe-res-stat-v">{Math.max(...DOMAINS.map((d) => { const r = score.perDomain[d.id]; return r.total ? Math.round(r.correct / r.total * 100) : 0; }))}%</div><div className="pe-res-stat-l">best domain</div></div>
-          </div>
+          <div className="card-head"><h3>{v2 ? "Score by domain" : "At a glance"}</h3></div>
+          {v2 && score.points ? (
+            <table className="pe-points">
+              <thead><tr><th>Domain</th><th>Weight</th><th>Points</th></tr></thead>
+              <tbody>
+                {DOMAINS_V2.map((d) => (
+                  <tr key={d.id}>
+                    <td>D{d.num}</td>
+                    <td>{d.weight}%</td>
+                    <td>{score.points[d.id] ?? 0} / {d.weight * 10}</td>
+                  </tr>
+                ))}
+                <tr className="pe-points-total"><td>Total</td><td>100%</td><td>{score.scaled} / 1000</td></tr>
+              </tbody>
+            </table>
+          ) : (
+            <div className="pe-res-stats">
+              <div><div className="pe-res-stat-v">{score.correct}</div><div className="pe-res-stat-l">correct</div></div>
+              <div><div className="pe-res-stat-v">{score.total - score.correct}</div><div className="pe-res-stat-l">wrong / skipped</div></div>
+            </div>
+          )}
+          {v2 && score.perScenario && scenarios.length ? (
+            <ul className="pe-res-scens">
+              {scenarios.map((s, i) => {
+                const r = score.perScenario[s.id];
+                return r ? <li key={s.id}><span>Scenario {i + 1}: {s.title}</span><span>{r.correct}/{r.total}</span></li> : null;
+              })}
+            </ul>
+          ) : null}
         </div>
       </div>
 
@@ -85,9 +112,14 @@ export default function ResultsReview({ attempt, posted, onPost, onRetake, onHom
         <div className="card-head">
           <h3>Question-by-question review</h3>
           <div className="filter-row">
-            <button className={`chip ${filter === "all" ? "is-active" : ""}`} onClick={() => setFilter("all")}>All 60</button>
+            <button className={`chip ${filter === "all" ? "is-active" : ""}`} onClick={() => setFilter("all")}>All {rows.length || score.total}</button>
             <button className={`chip ${filter === "incorrect" ? "is-active" : ""}`} onClick={() => setFilter("incorrect")}>Incorrect</button>
             <button className={`chip ${filter === "skipped" ? "is-active" : ""}`} onClick={() => setFilter("skipped")}>Skipped</button>
+            <button className={`chip ${filter === "flagged" ? "is-active" : ""}`} onClick={() => setFilter("flagged")}>Flagged</button>
+            <select className="pe-dom-select" value={domain} onChange={(e) => setDomain(e.target.value)} aria-label="Filter by domain">
+              <option value="all">All domains</option>
+              {DOMAINS.map((d) => <option key={d.id} value={d.id}>D{d.num} {d.short}</option>)}
+            </select>
           </div>
         </div>
         <div className="pe-review-list">
@@ -100,25 +132,37 @@ export default function ResultsReview({ attempt, posted, onPost, onRetake, onHom
               <div className="pe-rev-top">
                 <span className="pe-rev-num">Q{row.i + 1}</span>
                 <DomainChip domainId={row.inst.domain} />
+                {row.inst.task ? <span className="pe-q-task">Task {row.inst.task}{TASK_STATEMENTS[row.inst.task] ? ` · ${TASK_STATEMENTS[row.inst.task]}` : ""}</span> : null}
                 <span className={`pe-rev-badge ${row.isCorrect ? "ok" : row.skipped ? "skip" : "bad"}`}>
                   {row.isCorrect ? "✓ Correct" : row.skipped ? "— Skipped" : "✕ Incorrect"}
                 </span>
               </div>
-              <div className="pe-rev-stem">{row.r.stem}</div>
+              {row.inst.scenarioId && scenTitle(row.inst.scenarioId) ? (
+                <div className="pe-rev-scen">Scenario: {scenTitle(row.inst.scenarioId)}</div>
+              ) : null}
+              {row.situation ? <p className="pe-rev-situation">{row.situation}</p> : null}
+              <div className="pe-rev-stem">{row.prompt}</div>
               <div className="pe-rev-opts">
-                {row.r.opts.map((o, pos) => {
-                  const cls = pos === row.correctPos ? "correct" : pos === row.sel ? "chosen-wrong" : "idle";
+                {row.inst.opts.map((o, pos) => {
+                  const isKey = row.correct.includes(pos);
+                  const isSel = row.selected.includes(pos);
+                  const cls = isKey ? "correct" : isSel ? "chosen-wrong" : "idle";
                   return (
                     <div key={pos} className={`pe-rev-opt ${cls}`}>
-                      <span className="pe-rev-letter">{letters[pos]}</span>
-                      <span>{o.text}</span>
-                      {pos === row.correctPos ? <span className="pe-rev-tag ok">correct</span> : null}
-                      {pos === row.sel && pos !== row.correctPos ? <span className="pe-rev-tag bad">your answer</span> : null}
+                      <span className="pe-rev-letter">{LETTERS[pos]}</span>
+                      <span className="pe-rev-opt-body">
+                        <span>{o.text}</span>
+                        {row.why?.[pos] ? <span className="pe-rev-why">{row.why[pos]}</span> : null}
+                      </span>
+                      {isKey ? <span className="pe-rev-tag ok">correct</span> : null}
+                      {isSel && !isKey ? <span className="pe-rev-tag bad">your answer</span> : null}
+                      {isSel && isKey ? <span className="pe-rev-tag ok">your answer</span> : null}
                     </div>
                   );
                 })}
               </div>
-              <div className="pe-rev-exp">{row.r.explanation}</div>
+              {row.explanation ? <div className="pe-rev-exp">{row.explanation}</div> : null}
+              {row.docsNote ? <div className="pe-docs-note"><strong>Current docs:</strong> {row.docsNote}</div> : null}
             </div>
           ))}
         </div>
