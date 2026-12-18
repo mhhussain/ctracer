@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
+  // The exam engine and (preview builds only) the v2 bank live in ../data/v2.
+  server: { fs: { allow: ['..'] } },
   css: {
     transformer: 'postcss',
   },

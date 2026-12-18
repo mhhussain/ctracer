@@ -6,7 +6,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useExamAttempts, bestTimed } from '../hooks/useExamAttempts'
-import { DOMAINS } from '../data/index'
+import { PAPERS } from '../data/papers.generated'
+import { EXAM_SOURCE } from '../lib/examEngine'
+import { isV2, isAnswered } from '../lib/attemptModel'
 import PracticeHub from '../components/practice/PracticeHub'
 import ExamRunner from '../components/practice/ExamRunner'
 import ResultsReview from '../components/practice/ResultsReview'
@@ -14,11 +16,8 @@ import HistoryView from '../components/practice/HistoryView'
 import LeaderboardView from '../components/practice/LeaderboardView'
 import PostModal from '../components/practice/PostModal'
 
-function emptyPerDomain() {
-  const pd = {}
-  DOMAINS.forEach((d) => (pd[d.id] = { correct: 0, total: 0 }))
-  return pd
-}
+const PREVIEW = EXAM_SOURCE === 'bundled'
+const titleOf = (id) => PAPERS.find((p) => p.id === id)?.title
 
 export default function PracticeExam() {
   const { user } = useAuth()
@@ -60,18 +59,27 @@ export default function PracticeExam() {
       ? Math.max(0, Math.ceil((active.createdAt + active.durationMs - now) / 1000))
       : null
 
+  // Headline stats use attempts on the current (v2) bank; older attempts stay in History.
   const stats = useMemo(() => {
-    if (!attempts.length)
-      return { attempts: 0, best: 0, bestPass: false, last: null, perDomain: emptyPerDomain() }
-    const best = attempts.reduce((b, a) => (a.score.pct > b.score.pct ? a : b))
-    const last = attempts.slice().sort((a, b) => b.submittedAt - a.submittedAt)[0]
+    const v2 = attempts.filter(isV2)
+    if (!v2.length) return { attempts: 0, best: null, bestPass: false, last: null, perDomain: null }
+    const best = v2.reduce((b, a) => (a.score.scaled > b.score.scaled ? a : b))
+    const last = v2.slice().sort((a, b) => b.submittedAt - a.submittedAt)[0]
     return {
-      attempts: attempts.length,
-      best: best.score.pct,
+      attempts: v2.length,
+      best: best.score.scaled,
       bestPass: best.score.pass,
-      last: last.score.pct,
+      last: last.score.scaled,
       perDomain: best.score.perDomain,
     }
+  }, [attempts])
+
+  const bestByPaper = useMemo(() => {
+    const out = {}
+    attempts.filter(isV2).forEach((a) => {
+      if (a.paperId && (out[a.paperId] == null || a.score.scaled > out[a.paperId])) out[a.paperId] = a.score.scaled
+    })
+    return out
   }, [attempts])
 
   // The live Firestore leaderboard (from the hook) is the source of truth; your
@@ -94,15 +102,23 @@ export default function PracticeExam() {
   }, [attempts])
 
   // ---- actions ----
-  function handleStart(mode) {
-    if (mode === 'timed' && !user) {
+  function handleStart(mode, paperId) {
+    if (mode === 'timed' && !user && !PREVIEW) {
       navigate('/profile') // timed mode is sign-in gated; send to the real auth screen
       return
     }
-    ex.startAttempt(mode)
+    ex.startAttempt(mode, paperId).catch(() => {
+      window.alert('The exam could not be loaded. Check your connection and try again.')
+    })
   }
   async function doSubmit() {
-    const record = await ex.submit()
+    let record
+    try {
+      record = await ex.submit()
+    } catch {
+      window.alert('Your answers could not be submitted. Check your connection and try again.')
+      return
+    }
     if (record) {
       setReview(record)
       setSub('results')
@@ -112,7 +128,7 @@ export default function PracticeExam() {
   }
   function handleSubmit() {
     if (!active) return
-    const unanswered = active.instances.length - Object.keys(active.answers).length
+    const unanswered = active.instances.filter((q, i) => !isAnswered(q, active.answers[i])).length
     if (unanswered > 0 && active.mode === 'timed') {
       if (!window.confirm(`${unanswered} question(s) are unanswered. Submit anyway?`)) return
     }
@@ -134,6 +150,7 @@ export default function PracticeExam() {
           current={current}
           secondsLeft={secondsLeft}
           onSelect={(pos) => ex.select(current, pos)}
+          onCheck={() => ex.check(current)}
           onFlag={() => ex.flag(current)}
           onNav={(i) => setCurrent(i)}
           onPrev={() => setCurrent((c) => Math.max(0, c - 1))}
@@ -178,8 +195,11 @@ export default function PracticeExam() {
       {sub === 'hub' ? (
         <PracticeHub
           stats={stats}
+          papers={PAPERS}
+          bestByPaper={bestByPaper}
           signedIn={!!user}
-          user={user}
+          timedNeedsSignIn={!PREVIEW}
+          preview={PREVIEW}
           onStart={handleStart}
           onSignIn={() => navigate('/profile')}
           onGoto={(v) => setSub(v)}
@@ -188,10 +208,10 @@ export default function PracticeExam() {
 
       {sub === 'results' && review ? (
         <ResultsReview
-          attempt={review}
+          attempt={{ ...review, paperTitle: review.paperTitle || titleOf(review.paperId) }}
           posted={posted}
           onPost={() => setPostOpen(true)}
-          onRetake={() => handleStart(review.mode)}
+          onRetake={() => handleStart(review.mode, review.paperId)}
           onHome={() => setSub('hub')}
           onLeaderboard={() => setSub('leaderboard')}
         />

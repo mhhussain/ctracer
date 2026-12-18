@@ -57,5 +57,5 @@ Exam domains, courses, study plan, and quiz questions are defined in `src/data/`
 
 Follow the design system established in the Claude Design prototype:
 - Dark theme as default
-- Domain colors: D1 amber, D2 violet, D3 emerald, D4 sky, D5 pink
+- Domain colors: D1 amber, D2 sky, D3 violet, D4 emerald, D5 pink (official exam-guide order: D1 Agentic, D2 Tools & MCP, D3 Claude Code, D4 Prompts, D5 Context)
 - Refer to `docs/superpowers/specs/` for the Claude Design source files

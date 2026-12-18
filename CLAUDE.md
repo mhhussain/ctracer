@@ -32,7 +32,8 @@ One Firebase project serves both apps:
 - **Auth** — email/password and Google sign-in (optional for users)
 - **Firestore** — persisted progress for signed-in users
 - **Hosting** — web app deployment (`firebase deploy`)
-- **Functions** — callable functions for the Practice Exam **timed mode** only (`functions/`): `startExam`, `submitExam`, `postToLeaderboard`. These keep the timed answer key server-side. Deployed on merge to `main` (see `deploy-production.yml`).
+- **Functions** — callable functions for the Practice Exam (`functions/`): `getPracticeExam`, `startExam`, `submitExam`, `postToLeaderboard`. They serve the question bank from `functions/v2/bank.json` and keep the timed answer key server-side. Deployed on merge to `main` (see `deploy-production.yml`).
+- **Question bank (v2)** — five fixed 60-question papers, each with four scenarios, in `data/v2/papers/`. Authoring rules: `data/v2/AUTHORING.md`. After editing a paper run `node data/v2/validate.mjs` and `node data/v2/export.mjs` (regenerates `functions/v2/` and `web/src/data/papers.generated.js`; CI fails if they are stale). PR previews set `VITE_EXAM_SOURCE=bundled`, so the preview site runs the bank in the browser instead of calling the production Functions. The old bank is kept for reference in `data/legacy/`.
 
 Outside of the timed-exam flow, both clients connect directly to Firestore and Auth via their SDKs — there is no general-purpose backend.
 

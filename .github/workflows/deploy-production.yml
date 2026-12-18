@@ -13,9 +13,14 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
           cache-dependency-path: web/package-lock.json
+
+      - name: Validate question bank
+        run: |
+          node data/v2/validate.mjs
+          node data/v2/export.mjs --check
 
       - name: Install dependencies
         run: npm install
@@ -46,6 +51,10 @@ jobs:
       # Functions deploy runs only here (push to main), never on PR previews.
       - name: Install functions dependencies
         run: npm install
+        working-directory: functions
+
+      - name: Test functions
+        run: node --test examBank.test.mjs
         working-directory: functions
 
       - name: Deploy Functions

@@ -58,7 +58,7 @@ export default function Dashboard() {
             <div className="hero-eyebrow">Active certification track</div>
             <h2 className="hero-title">{CERT.name}</h2>
             <div className="hero-meta">
-              <span><span className="meta-k">Cost</span>{CERT.cost}</span>
+              <span><span className="meta-k">Cost</span>{CERT.cost} {CERT.costNote}</span>
               <span><span className="meta-k">Format</span>{CERT.format}</span>
               <span><span className="meta-k">Duration</span>{CERT.duration}</span>
               <span><span className="meta-k">Pass</span>{CERT.passing}</span>
@@ -73,9 +73,9 @@ export default function Dashboard() {
               })()}
             </div>
             <div className="hero-tags">
-              <Pill tone="accent">Launched {CERT.launched}</Pill>
-              <Pill tone="neutral" dim>Proctored · no docs allowed</Pill>
-              <Pill tone="neutral" dim>Partner Network required to sit</Pill>
+              <Pill tone="accent">Exam code {CERT.code}</Pill>
+              <Pill tone="neutral" dim>Pearson VUE · proctored · no docs allowed</Pill>
+              <Pill tone="neutral" dim>Register via Anthropic Partner Academy</Pill>
             </div>
           </div>
           <div className="hero-r">

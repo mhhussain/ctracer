@@ -3,37 +3,47 @@ import Timer from './Timer';
 import OptionCard from './OptionCard';
 import ProgressGrid from './ProgressGrid';
 import DomainChip from './DomainChip';
+import ScenarioPanel from './ScenarioPanel';
+import { TASK_STATEMENTS, normalizeSelection } from '../../lib/examEngine';
+import { isAnswered } from '../../lib/attemptModel';
 
-export default function ExamRunner({ attempt, current, secondsLeft, onSelect, onFlag, onNav, onPrev, onNext, onSubmit, onExit, defaultNavOpen }) {
+const LETTERS = ["A", "B", "C", "D", "E"];
+const COUNT_WORD = { 2: "two", 3: "three" };
+
+export default function ExamRunner({ attempt, current, secondsLeft, onSelect, onCheck, onFlag, onNav, onPrev, onNext, onSubmit, onExit, defaultNavOpen }) {
   const [navOpen, setNavOpen] = useState(!!defaultNavOpen);
   const inst = attempt.instances[current];
-  // Both modes are now server-resolved: stem/opts are strings. Practice instances
-  // additionally carry `opts[].correct` + `explanation` for instant feedback;
-  // timed instances do not (the key is revealed only by submitExam).
-  const r = { stem: inst.stem, opts: inst.opts, explanation: inst.explanation ?? null };
   const total = attempt.instances.length;
-  const selected = attempt.answers[current];
-  const answered = selected !== undefined;
+  const scenarios = attempt.scenarios ?? [];
+  const scenIdx = scenarios.findIndex((s) => s.id === inst.scenarioId);
+  const scenario = scenIdx >= 0 ? scenarios[scenIdx] : null;
+  const firstOfScenario = current === 0 || attempt.instances[current - 1].scenarioId !== inst.scenarioId;
+
+  const selected = normalizeSelection(attempt.answers[current]);
+  const multi = (inst.select || 1) > 1;
   const isPractice = attempt.mode === "practice";
-  const showFeedback = isPractice && answered;
+  const checked = !!attempt.checked?.[current];
+  const showFeedback = isPractice && checked;
   const flagged = !!attempt.flags[current];
-  const answeredCount = Object.keys(attempt.answers).length;
+  const answeredCount = attempt.instances.filter((q, i) => isAnswered(q, attempt.answers[i])).length;
   const isLast = current === total - 1;
 
-  const letters = ["A", "B", "C", "D"];
-  const correctPos = r.opts.findIndex((o) => o.correct);
-  const chosenCorrect = showFeedback && selected === correctPos;
+  const correctSet = inst.opts.map((o, k) => (o.correct ? k : -1)).filter((k) => k >= 0);
+  const chosenCorrect = showFeedback && selected.length === correctSet.length && correctSet.every((c) => selected.includes(c));
+  const readyToCheck = isPractice && multi && !checked && selected.length === inst.select;
 
   function optState(pos) {
-    if (!showFeedback) return selected === pos ? "selected" : "idle";
-    if (pos === correctPos) return "correct";
-    if (pos === selected) return "incorrect";
+    const isSel = selected.includes(pos);
+    if (!showFeedback) return isSel ? "selected" : "idle";
+    const isKey = correctSet.includes(pos);
+    if (isKey && isSel) return "correct";
+    if (isKey) return chosenCorrect ? "correct" : "missed";
+    if (isSel) return "incorrect";
     return "idle";
   }
 
   return (
     <div className="pe-runner">
-      {/* runner header */}
       <div className="pe-run-head">
         <button className="pe-run-exit" onClick={onExit}>← Exit</button>
         <div className="pe-run-progress">
@@ -52,54 +62,82 @@ export default function ExamRunner({ attempt, current, secondsLeft, onSelect, on
       </div>
 
       <div className="pe-run-body">
-        {/* question */}
-        <div className="pe-qcard">
-          <div className="pe-q-meta">
-            <DomainChip domainId={inst.domain} />
-            <button className={`pe-flag ${flagged ? "is-on" : ""}`} onClick={onFlag}>
-              {flagged ? "⚑ Flagged" : "⚐ Flag"}
-            </button>
-          </div>
-          <h2 className="pe-q-stem">{r.stem}</h2>
-          <div className="pe-opts">
-            {r.opts.map((o, pos) => (
-              <OptionCard
-                key={pos}
-                letter={letters[pos]}
-                text={o.text}
-                state={optState(pos)}
-                disabled={showFeedback}
-                onClick={() => onSelect(pos)}
-              />
-            ))}
-          </div>
+        <div className="pe-run-main">
+          {attempt.paperTitle ? <div className="pe-run-paper">{attempt.paperTitle}</div> : null}
+          <ScenarioPanel
+            key={scenario?.id ?? "none"}
+            scenario={scenario}
+            index={scenIdx}
+            count={scenarios.length}
+            defaultOpen={firstOfScenario}
+          />
 
-          {showFeedback ? (
-            <div className={`pe-feedback ${chosenCorrect ? "is-correct" : "is-incorrect"}`}>
-              <div className="pe-feedback-head">
-                {chosenCorrect ? "✓ Correct" : "✕ Not quite"}
+          <div className="pe-qcard">
+            <div className="pe-q-meta">
+              <div className="pe-q-tags">
+                <DomainChip domainId={inst.domain} />
+                {inst.task ? (
+                  <span className="pe-q-task">Task {inst.task}{TASK_STATEMENTS[inst.task] ? ` · ${TASK_STATEMENTS[inst.task]}` : ""}</span>
+                ) : null}
               </div>
-              <p className="pe-feedback-text">{r.explanation}</p>
+              <button className={`pe-flag ${flagged ? "is-on" : ""}`} onClick={onFlag}>
+                {flagged ? "⚑ Flagged" : "⚐ Flag"}
+              </button>
             </div>
-          ) : null}
+            {inst.situation ? <p className="pe-q-situation">{inst.situation}</p> : null}
+            <h2 className="pe-q-stem">{inst.prompt ?? inst.stem}</h2>
+            {multi ? (
+              <div className="pe-q-multi">
+                Choose {COUNT_WORD[inst.select] ?? inst.select} · {selected.length} of {inst.select} selected
+              </div>
+            ) : null}
+            <div className="pe-opts" role={multi ? "group" : "radiogroup"}>
+              {inst.opts.map((o, pos) => (
+                <OptionCard
+                  key={pos}
+                  letter={LETTERS[pos]}
+                  text={o.text}
+                  multi={multi}
+                  state={optState(pos)}
+                  why={showFeedback ? o.why : null}
+                  disabled={showFeedback || (multi && !selected.includes(pos) && selected.length >= inst.select)}
+                  onClick={() => onSelect(pos)}
+                />
+              ))}
+            </div>
 
-          {/* footer nav */}
-          <div className="pe-run-foot">
-            <button className="ghost-btn-sm" onClick={onPrev} disabled={current === 0}>← Prev</button>
-            <button className="ghost-btn-sm pe-nav-toggle" onClick={() => setNavOpen((v) => !v)}>
-              {navOpen ? "Hide map" : "Question map"} ({answeredCount}/{total})
-            </button>
-            {isLast ? (
-              <button className="primary-btn-sm" onClick={onSubmit}>Submit exam</button>
-            ) : showFeedback || !isPractice ? (
-              <button className="primary-btn-sm" onClick={onNext}>Next →</button>
-            ) : (
-              <button className="ghost-btn-sm" onClick={onNext}>Skip →</button>
-            )}
+            {readyToCheck ? (
+              <button className="primary-btn-sm pe-check" onClick={onCheck}>Check answer</button>
+            ) : null}
+
+            {showFeedback ? (
+              <div className={`pe-feedback ${chosenCorrect ? "is-correct" : "is-incorrect"}`}>
+                <div className="pe-feedback-head">
+                  {chosenCorrect ? "✓ Correct" : multi ? "✕ Not quite: every correct option is needed" : "✕ Not quite"}
+                </div>
+                <p className="pe-feedback-text">{inst.explanation}</p>
+                {inst.docsNote ? (
+                  <p className="pe-docs-note"><strong>Current docs:</strong> {inst.docsNote}</p>
+                ) : null}
+              </div>
+            ) : null}
+
+            <div className="pe-run-foot">
+              <button className="ghost-btn-sm" onClick={onPrev} disabled={current === 0}>← Prev</button>
+              <button className="ghost-btn-sm pe-nav-toggle" onClick={() => setNavOpen((v) => !v)}>
+                {navOpen ? "Hide map" : "Question map"} ({answeredCount}/{total})
+              </button>
+              {isLast ? (
+                <button className="primary-btn-sm" onClick={onSubmit}>Submit exam</button>
+              ) : showFeedback || !isPractice ? (
+                <button className="primary-btn-sm" onClick={onNext}>Next →</button>
+              ) : (
+                <button className="ghost-btn-sm" onClick={onNext}>Skip →</button>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* navigator (desktop sidebar / mobile sheet) */}
         <div className={`pe-nav ${navOpen ? "is-open" : ""}`}>
           <div className="pe-nav-head">
             <span>Question map</span>

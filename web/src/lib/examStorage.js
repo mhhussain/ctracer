@@ -27,8 +27,11 @@ function writeJSON(key, value) {
 export function loadLocalAttempts() {
   return readJSON(ATTEMPTS_KEY, [])
 }
+// Attempts now carry full scenario text, so keep the newest few to stay well
+// inside the browser's storage quota.
+export const MAX_LOCAL_ATTEMPTS = 25
 export function addLocalAttempt(attempt) {
-  const all = [attempt, ...loadLocalAttempts()]
+  const all = [attempt, ...loadLocalAttempts()].slice(0, MAX_LOCAL_ATTEMPTS)
   writeJSON(ATTEMPTS_KEY, all)
   return all
 }

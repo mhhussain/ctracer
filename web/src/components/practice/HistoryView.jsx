@@ -1,5 +1,6 @@
-import { PASS_PCT } from '../../lib/practiceEngine';
+import { scoreLabel, trendValue, PASS_TREND, isV2 } from '../../lib/attemptModel';
 import Sparkline from './Sparkline';
+import { PAPERS } from '../../data/papers.generated';
 
 export function fmtDate(ms) {
   return new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -17,12 +18,12 @@ export default function HistoryView({ attempts, onOpen, onStart }) {
     );
   }
   const ordered = attempts.slice().sort((a, b) => a.submittedAt - b.submittedAt);
-  const pts = ordered.map((a) => a.score.pct);
+  const pts = ordered.map(trendValue);
   return (
     <div className="pe-history">
       <div className="card pe-trend">
-        <div className="card-head"><h3>Score trend</h3><span className="muted-xs">{attempts.length} attempts · pass line {PASS_PCT}%</span></div>
-        <Sparkline points={pts} pass={PASS_PCT} />
+        <div className="card-head"><h3>Score trend</h3><span className="muted-xs">{attempts.length} attempts · pass line 720 / 1000 (72%)</span></div>
+        <Sparkline points={pts} pass={PASS_TREND} />
       </div>
       <div className="card pe-hist-list">
         <div className="card-head"><h3>All attempts</h3></div>
@@ -32,8 +33,11 @@ export default function HistoryView({ attempts, onOpen, onStart }) {
           </div>
           {attempts.slice().sort((a, b) => b.submittedAt - a.submittedAt).map((a, ri) => (
             <button key={a.id || ri} className="pe-hist-row" onClick={() => onOpen(a)}>
-              <span className={`pe-hist-mode mode-${a.mode}`}>{a.mode === "timed" ? "Timed" : "Practice"}</span>
-              <span className="pe-hist-score" style={{ color: a.score.pass ? "var(--ok)" : "var(--fail)" }}>{a.score.pct}%</span>
+              <span className={`pe-hist-mode mode-${a.mode}`}>
+                {a.mode === "timed" ? "Timed" : "Practice"}
+                <span className="pe-hist-paper">{isV2(a) ? (a.paperTitle || PAPERS.find((p) => p.id === a.paperId)?.title || "") : "old bank"}</span>
+              </span>
+              <span className="pe-hist-score" style={{ color: a.score.pass ? "var(--ok)" : "var(--fail)" }}>{scoreLabel(a)}</span>
               <span><span className={`pe-pill ${a.score.pass ? "pass" : "fail"}`}>{a.score.pass ? "Pass" : "Fail"}</span></span>
               <span className="pe-hist-date">{fmtDate(a.submittedAt)}</span>
               <span className="pe-hist-go">Review →</span>

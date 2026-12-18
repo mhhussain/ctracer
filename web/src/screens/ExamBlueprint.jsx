@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { DOMAINS } from '../data/index'
+import { CERT, DOMAINS } from '../data/index'
+import { TASK_CONTENT, SCENARIO_ARCHETYPES, DOCS_DRIFT } from '../data/curriculum'
 import Card from '../components/Card'
+import DomainTag from '../components/DomainTag'
 
 // Arc math for donut slices. Angles in degrees, -90 offset so first slice starts at top.
 function arc(startDeg, endDeg) {
@@ -17,6 +19,11 @@ function arc(startDeg, endDeg) {
 }
 
 const totalWeight = DOMAINS.reduce((s, d) => s + d.weight, 0)
+const maxWeight = Math.max(...DOMAINS.map((d) => d.weight))
+const taskCount = DOMAINS.reduce((s, d) => s + d.tasks.length, 0)
+const DOMAIN_MAP = Object.fromEntries(DOMAINS.map((d) => [d.id, d]))
+// Approximate points one item is worth in each domain (weight share of 1000 spread over its items).
+const pointsPerItem = (d) => Math.round((d.weight * 10) / d.questions)
 let acc = 0
 const slices = DOMAINS.map((d) => {
   const start = acc
@@ -25,19 +32,62 @@ const slices = DOMAINS.map((d) => {
   return { ...d, startDeg: (start / totalWeight) * 360, endDeg: (end / totalWeight) * 360 }
 })
 
+const FACTS = [
+  { k: 'Exam code', v: CERT.code },
+  { k: 'Items', v: `${CERT.totalQuestions} items` },
+  { k: 'Time', v: `${CERT.durationMin} minutes` },
+  { k: 'Pass mark', v: `${CERT.passScaled} scaled (out of 1,000)` },
+  { k: 'Fee', v: CERT.fee },
+  { k: 'Delivery', v: CERT.delivery },
+  { k: 'Results', v: CERT.scoring },
+  { k: 'Valid for', v: CERT.validity },
+  { k: 'Retakes', v: CERT.retakes },
+  { k: 'Renewal', v: CERT.renewal },
+  { k: 'Scenarios', v: CERT.scenarios },
+  { k: 'Exam guide', v: CERT.guideNote },
+]
+
+const DRIFT_PREVIEW = 6
+
 export default function ExamBlueprint() {
   const navigate = useNavigate()
   const [hovered, setHovered] = useState(null)
   const [expanded, setExpanded] = useState('d1')
+  const [showAllDrift, setShowAllDrift] = useState(false)
+  const drift = showAllDrift ? DOCS_DRIFT : DOCS_DRIFT.slice(0, DRIFT_PREVIEW)
+  const [first, last] = [DOMAINS[0], DOMAINS[DOMAINS.length - 1]]
 
   return (
     <div className="screen-container">
+      {/* Exam facts */}
+      <section className="sec">
+        <header className="sec-head">
+          <div>
+            <h2 className="sec-title">{CERT.name}</h2>
+            <p className="sec-desc">
+              {CERT.code} · {CERT.totalQuestions} items · {CERT.durationMin} min · pass at {CERT.passScaled} ·
+              {' '}5 domains, {taskCount} task statements · guide {CERT.guideVersion}
+            </p>
+          </div>
+        </header>
+        <Card className="lr-facts">
+          <dl className="lr-facts-grid">
+            {FACTS.map(({ k, v }) => (
+              <div key={k} className="lr-fact">
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+      </section>
+
       <section className="sec">
         <div className="bp-grid">
           {/* Donut + legend */}
           <Card className="bp-donut">
             <div className="donut-wrap">
-              <svg viewBox="0 0 220 220" width={220} height={220}>
+              <svg viewBox="0 0 220 220" width={220} height={220} aria-label="Domain weights">
                 {slices.map((s) => (
                   <path
                     key={s.id}
@@ -50,7 +100,7 @@ export default function ExamBlueprint() {
                 ))}
               </svg>
               <div className="donut-center">
-                <div className="donut-c-1">60</div>
+                <div className="donut-c-1">{CERT.totalQuestions}</div>
                 <div className="donut-c-2">questions</div>
               </div>
             </div>
@@ -73,10 +123,13 @@ export default function ExamBlueprint() {
             </div>
           </Card>
 
-          {/* Weight & difficulty bars */}
+          {/* Weight bars */}
           <Card className="bp-bars">
-            <h3>Weight & difficulty</h3>
-            <p className="muted-sm">Domain 1 is the largest and the hardest — allocate time accordingly.</p>
+            <h3>Weight & task statements</h3>
+            <p className="muted-sm">
+              Domain 1 carries the most marks. Question counts are the split one {CERT.totalQuestions}-item practice
+              paper uses.
+            </p>
             <div className="bars">
               {DOMAINS.map((d) => (
                 <div
@@ -93,16 +146,19 @@ export default function ExamBlueprint() {
                     >
                       D{d.num}
                     </span>
-                    <span className={`pill ${d.difficulty === 'Hardest' ? 'pill-warn' : 'pill-dim'}`}>
+                    <span className="lr-bar-name">{d.short}</span>
+                    <span className={`pill ${d.weight === maxWeight ? 'pill-warn' : 'pill-dim'}`}>
                       {d.difficulty}
                     </span>
                   </div>
                   <div className="bar-track">
                     <div
                       className={`bar-fill dtag-${d.color}`}
-                      style={{ width: `${(d.weight / 27) * 100}%` }}
+                      style={{ width: `${(d.weight / maxWeight) * 100}%` }}
                     />
-                    <span className="bar-lab">{d.weight}% · {d.questions} questions</span>
+                    <span className="bar-lab">
+                      {d.weight}% · {d.questions} questions · {d.tasks.length} task statements
+                    </span>
                   </div>
                 </div>
               ))}
@@ -110,7 +166,7 @@ export default function ExamBlueprint() {
           </Card>
         </div>
 
-        {/* Expandable domain cards — Card wrapper gives border + background */}
+        {/* Expandable domain cards with their task statements */}
         <div className="bp-expand">
           {DOMAINS.map((d) => {
             const isOpen = expanded === d.id
@@ -121,9 +177,9 @@ export default function ExamBlueprint() {
                   <span className={`dtag dtag-${d.color}`}>D{d.num}</span>
                   <span className="exp-name">{d.name}</span>
                   <span className="exp-meta">
+                    <span className="pill pill-dim">{d.tasks.length} tasks</span>
                     <span className="pill pill-dim">{d.questions}q</span>
                     <span className="pill pill-dim">{d.weight}%</span>
-                    {d.difficulty === 'Hardest' && <span className="pill pill-warn">Hardest</span>}
                   </span>
                   <span className="exp-chev">{isOpen ? '−' : '+'}</span>
                 </button>
@@ -132,12 +188,12 @@ export default function ExamBlueprint() {
                     <p className="exp-blurb">{d.blurb}</p>
                     <div className="exp-cols">
                       <div>
-                        <div className="col-head">Key topics</div>
-                        <ul className="topic-list">
-                          {d.topics.map((t) => (
-                            <li key={t.name}>
-                              <span className="topic-name">{t.name}</span>
-                              <span className="topic-desc"> — {t.desc}</span>
+                        <div className="col-head">Task statements</div>
+                        <ul className="lr-ts-list">
+                          {d.tasks.map((t) => (
+                            <li key={t}>
+                              <span className="lr-ts-id">{t}</span>
+                              <span className="topic-name">{TASK_CONTENT[t].title}</span>
                             </li>
                           ))}
                         </ul>
@@ -164,6 +220,121 @@ export default function ExamBlueprint() {
             )
           })}
         </div>
+      </section>
+
+      {/* Item types + scoring */}
+      <section className="sec">
+        <div className="lr-two">
+          <Card className="lr-card">
+            <h3>Item types</h3>
+            <p className="muted-sm">{CERT.itemTypes}.</p>
+            <div className="lr-itemtypes">
+              <div className="lr-itemtype">
+                <div className="lr-itemtype-h">Single answer</div>
+                <div className="lr-itemtype-b">Four options, one correct. Most items look like this.</div>
+              </div>
+              <div className="lr-itemtype">
+                <div className="lr-itemtype-h">Multiple response</div>
+                <div className="lr-itemtype-b">
+                  Five options; the item says how many to pick, “Choose two” or “Choose three”.
+                </div>
+              </div>
+            </div>
+            <p className="lr-note">
+              Treat multiple-response items as all-or-nothing: our practice papers give the mark only when every
+              pick is right, so one wrong or missing choice scores zero for that item.
+            </p>
+          </Card>
+
+          <Card className="lr-card">
+            <h3>How scoring works</h3>
+            <p className="muted-sm">
+              Results come as a scaled score. This app estimates it by letting each domain contribute
+              {' '}<code>weight × 1000 × share correct</code> and adding the five parts. {CERT.passScaled} passes.
+            </p>
+            <table className="ref-tab lr-score-tab">
+              <thead>
+                <tr>
+                  <th>Domain</th>
+                  <th>Weight</th>
+                  <th>Max points</th>
+                  <th>≈ per item</th>
+                </tr>
+              </thead>
+              <tbody>
+                {DOMAINS.map((d) => (
+                  <tr key={d.id}>
+                    <td><DomainTag domain={d} /> {d.short}</td>
+                    <td>{d.weight}%</td>
+                    <td>{d.weight * 10}</td>
+                    <td>{pointsPerItem(d)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="lr-note">
+              Because points follow weight, a miss in D{first.num} costs about {pointsPerItem(first)} points while a
+              miss in D{last.num} costs about {pointsPerItem(last)}. Getting 72% right in every domain lands exactly
+              on {CERT.passScaled}.
+            </p>
+          </Card>
+        </div>
+      </section>
+
+      {/* Scenario archetypes */}
+      <section className="sec">
+        <header className="sec-head">
+          <div>
+            <h2 className="sec-title">The six scenario types</h2>
+            <p className="sec-desc">
+              Each sitting draws four of these, with several questions on each, so read the setup and its constraints
+              before the first question.
+            </p>
+          </div>
+        </header>
+        <div className="lr-scen-grid">
+          {SCENARIO_ARCHETYPES.map((s, i) => (
+            <Card key={s.id} className="lr-scen">
+              <div className="lr-scen-head">
+                <span className="ref-num">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{s.title}</h3>
+              </div>
+              <p className="lr-scen-desc">{s.desc}</p>
+              <div className="lr-scen-doms">
+                {s.domains.map((id) => DOMAIN_MAP[id] && <DomainTag key={id} domain={DOMAIN_MAP[id]} />)}
+              </div>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* Docs drift */}
+      <section className="sec">
+        <header className="sec-head">
+          <div>
+            <h2 className="sec-title">Where current docs differ from the guide</h2>
+            <p className="sec-desc">
+              Anthropic's docs have moved on in {DOCS_DRIFT.length} places since the guide was written. On the exam,
+              answer the guide's way.
+            </p>
+          </div>
+        </header>
+        <Card className="lr-drift">
+          <ul className="lr-drift-list">
+            {drift.map((x) => (
+              <li key={x.topic} className="lr-drift-row">
+                <div className="lr-drift-topic">{x.topic}</div>
+                <div className="lr-drift-line"><span className="pill pill-accent">Exam guide</span> {x.guide}</div>
+                <div className="lr-drift-line is-docs"><span className="pill pill-dim">Current docs</span> {x.docs}</div>
+              </li>
+            ))}
+          </ul>
+          {DOCS_DRIFT.length > DRIFT_PREVIEW && (
+            <button className="link-btn lr-more" onClick={() => setShowAllDrift((v) => !v)}>
+              {showAllDrift ? 'Show fewer' : `Show all ${DOCS_DRIFT.length} →`}
+            </button>
+          )}
+        </Card>
       </section>
     </div>
   )
