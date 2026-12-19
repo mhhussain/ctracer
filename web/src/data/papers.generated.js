@@ -187,6 +187,13 @@ export const PAPERS_BY_EXAM = {
       "blurb": "Fintech support bots, travel booking, retail analytics, healthcare scheduling, developer tools and e-learning platforms, built on the Messages API, the Agent SDK, Claude Code and MCP.",
       "questionCount": 70,
       "scenarios": []
+    },
+    {
+      "id": "ccdv-f-p2",
+      "title": "Mock exam 2",
+      "blurb": "Logistics tracking, legal document review, game community moderation, property listings, an internal HR helpdesk and a news aggregator, built on the Messages API, the Agent SDK, Claude Code and MCP.",
+      "questionCount": 70,
+      "scenarios": []
     }
   ]
 }
