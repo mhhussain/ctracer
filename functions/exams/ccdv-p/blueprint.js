@@ -54,5 +54,5 @@ export default {
   archetypes: null,
   scenariosPerPaper: null,
   scenarioItems: null,
-  multiSelect: { min: 12, max: 18 },
+  multiSelect: { min: 8, max: 14 },
 }
