@@ -5,8 +5,9 @@
 // To add an exam see docs/ADDING_AN_EXAM.md.
 import ccarF from './ccar-f/blueprint.js'
 import ccarP from './ccar-p/blueprint.js'
+import ccdvF from './ccdv-f/blueprint.js'
 
-export const EXAMS = [ccarF, ccarP]
+export const EXAMS = [ccarF, ccarP, ccdvF]
 
 // Attempts, sessions and leaderboard entries saved before the multi-exam layout carry no
 // examId; they all belong to CCAR-F.

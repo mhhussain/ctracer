@@ -179,5 +179,28 @@ export const PAPERS_BY_EXAM = {
       "questionCount": 70,
       "scenarios": []
     }
+  ],
+  "ccdv-f": [
+    {
+      "id": "ccdv-f-p1",
+      "title": "Mock exam 1",
+      "blurb": "Fintech support bots, travel booking, retail analytics, healthcare scheduling, developer tools and e-learning platforms, built on the Messages API, the Agent SDK, Claude Code and MCP.",
+      "questionCount": 70,
+      "scenarios": []
+    },
+    {
+      "id": "ccdv-f-p2",
+      "title": "Mock exam 2",
+      "blurb": "Logistics tracking, legal document review, game community moderation, property listings, an internal HR helpdesk and a news aggregator, built on the Messages API, the Agent SDK, Claude Code and MCP.",
+      "questionCount": 70,
+      "scenarios": []
+    },
+    {
+      "id": "ccdv-f-p3",
+      "title": "Mock exam 3",
+      "blurb": "Restaurant ordering, insurance quoting, a university course assistant, manufacturing maintenance logs, developer documentation search and fitness coaching, built on the Messages API, the Agent SDK, Claude Code and MCP.",
+      "questionCount": 70,
+      "scenarios": []
+    }
   ]
 }
