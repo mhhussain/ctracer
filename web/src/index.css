@@ -40,6 +40,7 @@
   --c-pink: oklch(0.74 0.16 350);
   --c-cyan: oklch(0.76 0.12 195);
   --c-orange: oklch(0.76 0.16 40);
+  --c-lime: oklch(0.80 0.15 125);
 
   /* type scale */
   --radius: 10px;
@@ -493,6 +494,9 @@ code, kbd {
 .dtag-orange, .legend-sw.dtag-orange, .sb-domain-dot.dtag-orange, .donut-slice.dtag-orange, .bar-fill.dtag-orange, .exp-stripe.dtag-orange, .dom-hero-stripe.dtag-orange {
   color: var(--c-orange);
 }
+.dtag-lime, .legend-sw.dtag-lime, .sb-domain-dot.dtag-lime, .donut-slice.dtag-lime, .bar-fill.dtag-lime, .exp-stripe.dtag-lime, .dom-hero-stripe.dtag-lime {
+  color: var(--c-lime);
+}
 
 /* =================== Progress bar =================== */
 
@@ -518,6 +522,7 @@ code, kbd {
 .pbar-fill.pbar-pink { background: var(--c-pink); }
 .pbar-fill.pbar-cyan { background: var(--c-cyan); }
 .pbar-fill.pbar-orange { background: var(--c-orange); }
+.pbar-fill.pbar-lime { background: var(--c-lime); }
 
 /* =================== Checkbox =================== */
 

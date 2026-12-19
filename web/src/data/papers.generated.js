@@ -179,5 +179,6 @@ export const PAPERS_BY_EXAM = {
       "questionCount": 70,
       "scenarios": []
     }
-  ]
+  ],
+  "ccdv-f": []
 }
