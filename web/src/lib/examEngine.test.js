@@ -84,8 +84,8 @@ describe('exam engine', () => {
 })
 
 describe('exam registry and validator', () => {
-  it('lists CCAR-F first, then CCAR-P, with consistent blueprints', () => {
-    expect(EXAMS.map((b) => b.examId)).toEqual(['ccar-f', 'ccar-p'])
+  it('lists CCAR-F first, then CCAR-P, then later exams, with consistent blueprints', () => {
+    expect(EXAMS.map((b) => b.examId).slice(0, 2)).toEqual(['ccar-f', 'ccar-p'])
     for (const b of EXAMS) {
       expect(b.domains.reduce((s, d) => s + d.perPaper, 0)).toBe(b.items)
       expect(b.domains.reduce((s, d) => s + d.weight, 0)).toBe(100)
