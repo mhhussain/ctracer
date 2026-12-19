@@ -143,5 +143,20 @@ export const PAPERS_BY_EXAM = {
       ]
     }
   ],
-  "ccar-p": []
+  "ccar-p": [
+    {
+      "id": "ccar-p-p1",
+      "title": "Mock exam 1",
+      "blurb": "Hospital and clinic networks, freight and parcel carriers, city services, online marketplaces and internal developer platforms, built on the Claude API, the Agent SDK, Claude Code, MCP servers and cloud platforms.",
+      "questionCount": 70,
+      "scenarios": []
+    },
+    {
+      "id": "ccar-p-p2",
+      "title": "Mock exam 2",
+      "blurb": "Claude systems for insurers, energy and water utilities, law firms, schools and online learning, and news and book publishers, from single API calls to multi-agent SDK deployments and org-wide Claude Code rollouts.",
+      "questionCount": 70,
+      "scenarios": []
+    }
+  ]
 }
