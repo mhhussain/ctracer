@@ -194,6 +194,13 @@ export const PAPERS_BY_EXAM = {
       "blurb": "A law firm's practice support team, a retail chain's HR department, a university research office, an events company, a logistics firm's customer team and an accounting practice putting Claude and Claude Projects to work, with no API or code.",
       "questionCount": 70,
       "scenarios": []
+    },
+    {
+      "id": "ccao-f-p3",
+      "title": "Mock exam 3",
+      "blurb": "A housing association, a museum, a recruitment agency, a dental practice group, a local newspaper and a manufacturing firm's sales office using Claude and Claude Projects day to day, with no API or code.",
+      "questionCount": 70,
+      "scenarios": []
     }
   ]
 }
