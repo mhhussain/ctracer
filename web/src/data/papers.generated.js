@@ -180,5 +180,13 @@ export const PAPERS_BY_EXAM = {
       "scenarios": []
     }
   ],
-  "ccdv-f": []
+  "ccdv-f": [
+    {
+      "id": "ccdv-f-p1",
+      "title": "Mock exam 1",
+      "blurb": "Fintech support bots, travel booking, retail analytics, healthcare scheduling, developer tools and e-learning platforms, built on the Messages API, the Agent SDK, Claude Code and MCP.",
+      "questionCount": 70,
+      "scenarios": []
+    }
+  ]
 }
