@@ -5,10 +5,12 @@
 // Screens read the selected exam's module through useExam().content.
 import ccarF from './ccar-f/content.js'
 import ccarP from './ccar-p/content.js'
+import ccdvP from './ccdv-p/content.js'
 
 export const CONTENT_BY_EXAM = {
   'ccar-f': ccarF,
   'ccar-p': ccarP,
+  'ccdv-p': ccdvP,
 }
 
 // Unknown ids fall back to CCAR-F (records saved before the multi-exam layout have no examId).
