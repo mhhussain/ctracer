@@ -157,6 +157,13 @@ export const PAPERS_BY_EXAM = {
       "blurb": "Claude systems for insurers, energy and water utilities, law firms, schools and online learning, and news and book publishers, from single API calls to multi-agent SDK deployments and org-wide Claude Code rollouts.",
       "questionCount": 70,
       "scenarios": []
+    },
+    {
+      "id": "ccar-p-p3",
+      "title": "Mock exam 3",
+      "blurb": "Pharmaceutical research and clinical trials, telecom operators, travel and hotel groups, factory quality and maintenance, and HR and recruiting software, built on the Claude API, the Agent SDK, Claude Code, MCP servers and cloud platforms.",
+      "questionCount": 70,
+      "scenarios": []
     }
   ]
 }
