@@ -201,6 +201,20 @@ export const PAPERS_BY_EXAM = {
       "blurb": "Restaurant ordering, insurance quoting, a university course assistant, manufacturing maintenance logs, developer documentation search and fitness coaching, built on the Messages API, the Agent SDK, Claude Code and MCP.",
       "questionCount": 70,
       "scenarios": []
+    },
+    {
+      "id": "ccdv-f-p4",
+      "title": "Mock exam 4",
+      "blurb": "A bank's internal knowledge assistant, a farm equipment dealer's parts finder, a podcast transcription service, a city permits portal, an open-source maintainer's tooling and a marketing analytics dashboard, built on the Messages API, the Agent SDK, Claude Code and MCP.",
+      "questionCount": 70,
+      "scenarios": []
+    },
+    {
+      "id": "ccdv-f-p5",
+      "title": "Mock exam 5",
+      "blurb": "A telecom bill explainer, a recipe and meal-planning app, a charity's grant-application helper, a security team's alert summariser, a car-rental chatbot and a code-migration tool, built on the Messages API, the Agent SDK, Claude Code and MCP.",
+      "questionCount": 70,
+      "scenarios": []
     }
   ]
 }
