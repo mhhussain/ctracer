@@ -208,6 +208,13 @@ export const PAPERS_BY_EXAM = {
       "blurb": "A hotel group's guest services, a public library service, an insurance broker, a sports club, a property management office and a food bank network putting Claude and Claude Projects to work, with no API or code.",
       "questionCount": 70,
       "scenarios": []
+    },
+    {
+      "id": "ccao-f-p5",
+      "title": "Mock exam 5",
+      "blurb": "A veterinary clinic chain, an architecture studio, a government grants office, a theatre company, a facilities management firm and an online craft retailer putting Claude and Claude Projects to work, with no API or code.",
+      "questionCount": 70,
+      "scenarios": []
     }
   ]
 }
