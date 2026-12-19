@@ -15,11 +15,11 @@ export default {
   scale: [100, 1000],
   paperPrefix: 'ccao-f-',
   domains: [
-    { id: 'd1', num: 1, name: "Task Definition and Prompting", weight: 15, perPaper: 10 },
-    { id: 'd2', num: 2, name: "Output Evaluation and Quality Control", weight: 20, perPaper: 14 },
+    { id: 'd1', num: 1, name: "Task Definition and Prompting", weight: 15, perPaper: 11 },
+    { id: 'd2', num: 2, name: "Output Evaluation and Quality Control", weight: 20, perPaper: 13 },
     { id: 'd3', num: 3, name: "Capability, Model, and Context Selection", weight: 15, perPaper: 11 },
-    { id: 'd4', num: 4, name: "Workflow Design and Integration", weight: 18, perPaper: 13 },
-    { id: 'd5', num: 5, name: "Configuration and Knowledge Management", weight: 15, perPaper: 10 },
+    { id: 'd4', num: 4, name: "Workflow Design and Integration", weight: 18, perPaper: 12 },
+    { id: 'd5', num: 5, name: "Configuration and Knowledge Management", weight: 15, perPaper: 11 },
     { id: 'd6', num: 6, name: "Responsible Use, Data Protection, and Governance", weight: 17, perPaper: 12 },
   ],
   taskStatements: {
@@ -48,5 +48,5 @@ export default {
   archetypes: null,
   scenariosPerPaper: null,
   scenarioItems: null,
-  multiSelect: { min: 12, max: 18 },
+  multiSelect: { min: 8, max: 14 },
 }
