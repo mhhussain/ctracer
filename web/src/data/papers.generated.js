@@ -164,6 +164,20 @@ export const PAPERS_BY_EXAM = {
       "blurb": "Pharmaceutical research and clinical trials, telecom operators, travel and hotel groups, factory quality and maintenance, and HR and recruiting software, built on the Claude API, the Agent SDK, Claude Code, MCP servers and cloud platforms.",
       "questionCount": 70,
       "scenarios": []
+    },
+    {
+      "id": "ccar-p-p4",
+      "title": "Mock exam 4",
+      "blurb": "Retail and business banking, farming and food supply chains, property management and real estate, video game studios and live-service games, and charities and nonprofits, built on the Claude API, the Agent SDK, Claude Code, MCP servers and cloud platforms.",
+      "questionCount": 70,
+      "scenarios": []
+    },
+    {
+      "id": "ccar-p-p5",
+      "title": "Mock exam 5",
+      "blurb": "Aircraft maintenance and airlines, car dealerships and auto finance, security operations centres, government tax and benefits agencies, and consumer mobile apps, built on the Claude API, the Agent SDK, Claude Code, MCP servers and cloud platforms.",
+      "questionCount": 70,
+      "scenarios": []
     }
   ]
 }
