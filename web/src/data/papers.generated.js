@@ -194,6 +194,13 @@ export const PAPERS_BY_EXAM = {
       "blurb": "Logistics tracking, legal document review, game community moderation, property listings, an internal HR helpdesk and a news aggregator, built on the Messages API, the Agent SDK, Claude Code and MCP.",
       "questionCount": 70,
       "scenarios": []
+    },
+    {
+      "id": "ccdv-f-p3",
+      "title": "Mock exam 3",
+      "blurb": "Restaurant ordering, insurance quoting, a university course assistant, manufacturing maintenance logs, developer documentation search and fitness coaching, built on the Messages API, the Agent SDK, Claude Code and MCP.",
+      "questionCount": 70,
+      "scenarios": []
     }
   ]
 }
