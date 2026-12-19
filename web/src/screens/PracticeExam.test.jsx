@@ -108,14 +108,14 @@ describe('PracticeExam', () => {
     expect(screen.getByText('agentsmith')).toBeInTheDocument()
   })
 
-  it('shows a coming-soon state for an exam with no mock papers yet, with a way back to CCAR-F', async () => {
+  it('runs a CCAR-P paper: 70 standalone items with no scenario panel', async () => {
     const u = userEvent.setup()
     wrap(<PracticeExam />, 'ccar-p')
-    expect(screen.getByText('Mock papers for this exam are coming')).toBeInTheDocument()
-    expect(screen.queryByText('Timed Exam')).not.toBeInTheDocument()
-    await u.click(screen.getByRole('button', { name: 'Practise CCAR-F instead' }))
-    expect(screen.getByText('Timed Exam')).toBeInTheDocument()
-    expect(screen.getByText('Mock exam 1')).toBeInTheDocument()
+    expect(screen.queryByText('Mock papers for this exam are coming')).not.toBeInTheDocument()
+    await u.click(screen.getAllByRole('button', { name: /Start practice/i })[0])
+    expect(await screen.findByText(/of 70/i)).toBeInTheDocument()
+    expect(screen.queryByText(/Scenario 1 of/)).not.toBeInTheDocument()
+    expect(document.querySelector('.pe-q-situation')).toBeTruthy()
   })
 
   it('keeps an unfinished attempt to its own exam', async () => {

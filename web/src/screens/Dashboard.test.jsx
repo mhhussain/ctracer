@@ -120,14 +120,14 @@ describe('Dashboard', () => {
     expect(screen.getByText('Deep dive screen')).toBeInTheDocument()
   })
 
-  it('follows the selected exam: CCAR-P has seven deep dives and no mock papers yet', () => {
+  it('follows the selected exam: CCAR-P has seven deep dives and its own mock papers', () => {
     render(<ExamProvider initialExamId="ccar-p"><MemoryRouter><Dashboard /></MemoryRouter></ExamProvider>)
     expect(screen.getAllByText(/Claude Certified Architect – Professional/).length).toBeGreaterThan(0)
     for (let n = 1; n <= 7; n++) {
       expect(screen.getByRole('button', { name: new RegExp(`D${n} .* deep dive`) })).toBeInTheDocument()
     }
-    expect(screen.getByText(/Mock papers for CCAR-P are coming/)).toBeInTheDocument()
-    expect(screen.queryByText('Not sat')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Mock papers for CCAR-P are coming/)).not.toBeInTheDocument()
+    for (const p of PAPERS_BY_EXAM['ccar-p']) expect(screen.getByText(p.title)).toBeInTheDocument()
   })
 
   it('ignores CCAR-F attempts when CCAR-P is selected', () => {
