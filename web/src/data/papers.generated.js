@@ -187,6 +187,13 @@ export const PAPERS_BY_EXAM = {
       "blurb": "Production Claude systems at a payments processor, an e-commerce marketplace, a customer-support SaaS platform, a hospital records integrator, a streaming service and a platform team running coding agents across 300 repositories.",
       "questionCount": 70,
       "scenarios": []
+    },
+    {
+      "id": "ccdv-p-p2",
+      "title": "Mock exam 2",
+      "blurb": "Production Claude systems at a bank's fraud operations, a ride-hailing company, a global travel booking engine, a legal e-discovery platform, an online education provider at scale and a platform team running coding agents in CI for 2,000 engineers.",
+      "questionCount": 70,
+      "scenarios": []
     }
   ]
 }
