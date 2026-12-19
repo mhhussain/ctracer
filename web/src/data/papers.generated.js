@@ -180,5 +180,20 @@ export const PAPERS_BY_EXAM = {
       "scenarios": []
     }
   ],
-  "ccao-f": []
+  "ccao-f": [
+    {
+      "id": "ccao-f-p1",
+      "title": "Mock exam 1",
+      "blurb": "Everyday Claude and Claude Projects work in the offices of a regional charity, a marketing agency, a secondary school, a hospital admin team, a construction firm's project office and a city council communications team.",
+      "questionCount": 70,
+      "scenarios": []
+    },
+    {
+      "id": "ccao-f-p2",
+      "title": "Mock exam 2",
+      "blurb": "A law firm's practice support team, a retail chain's HR department, a university research office, an events company, a logistics firm's customer team and an accounting practice putting Claude and Claude Projects to work, with no API or code.",
+      "questionCount": 70,
+      "scenarios": []
+    }
+  ]
 }
