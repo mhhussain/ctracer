@@ -7,8 +7,13 @@ service cloud.firestore {
             || request.auth.uid == 'HE062vL128fswqsxXfUTVyj0SiZ2'); // admin dashboard read
       allow write: if request.auth != null && request.auth.uid == uid;
     }
-    // Public leaderboard: anyone can read; only Functions (Admin SDK) can write.
+    // Public leaderboards: anyone can read; only Functions (Admin SDK) can write.
+    // CCAR-F keeps its original collection; every other exam has its own.
     match /leaderboard/{uid} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /leaderboards/{examId}/entries/{uid} {
       allow read: if true;
       allow write: if false;
     }

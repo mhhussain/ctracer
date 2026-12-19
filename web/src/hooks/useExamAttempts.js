@@ -1,22 +1,26 @@
 // web/src/hooks/useExamAttempts.js
-// Auth-aware exam state. Part A: practice mode (client-side). Part B: timed mode (server-side via Functions).
-import { useCallback, useEffect, useRef, useState } from 'react'
+// Auth-aware exam state for the selected exam. Part A: practice mode (client-side).
+// Part B: timed mode (server-side via Functions).
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { collection, onSnapshot, orderBy, query } from 'firebase/firestore'
 import { useAuth } from './useAuth'
+import { useExam } from '../exams/ExamContext'
 import { db } from '../lib/firebase'
 import { startExamFn, submitExamFn, postToLeaderboardFn, getPracticeExamFn } from '../lib/examFunctions'
 import {
-  EXAM_SOURCE, BANK_VERSION, DURATION_MIN, loadBundledBank, practiceSet, scoreInstances, normalizeSelection,
+  EXAM_SOURCE, BANK_VERSION, DEFAULT_EXAM_ID, getBlueprint, loadBundledBank, practiceSet, scoreInstances,
+  normalizeSelection,
 } from '../lib/examEngine'
-import { isV2, normalizeAttempt } from '../lib/attemptModel'
+import { isV2, normalizeAttempt, attemptsForExam, examIdOf } from '../lib/attemptModel'
 import {
   subscribeToAttempts, addRemoteAttempt, addLocalAttempt,
   loadActive, saveActive, clearActive,
-  loadPosted, savePosted, clearPosted,
+  loadPosted, clearPosted,
 } from '../lib/examStorage'
 
-// Seeded leaderboard — used as fallback while Firestore data loads or if empty.
+// Seeded CCAR-F leaderboard — used as fallback while Firestore data loads or if empty.
 // Part A rendered these directly; Part B replaces with a real Firestore subscription.
+// Other exams start with an empty board.
 export const SEED_LEADERBOARD = [
   { handle: 'agentsmith', score: 97, date: '2026-05-21', anon: false },
   { handle: 'mcp_maxine', score: 95, date: '2026-05-19', anon: false },
@@ -33,8 +37,10 @@ export const SEED_LEADERBOARD = [
 ]
 
 // Best timed score on the current bank (the leaderboard ranks percent correct).
-export function bestTimed(attempts) {
-  const timed = attempts.filter((a) => a.mode === 'timed' && isV2(a) && !a.localOnly)
+// With examId, only that exam's attempts count (attempts without examId are CCAR-F).
+export function bestTimed(attempts, examId) {
+  const own = examId ? attemptsForExam(attempts, examId) : attempts
+  const timed = own.filter((a) => a.mode === 'timed' && isV2(a) && !a.localOnly)
   if (!timed.length) return null
   return timed.reduce((b, a) => (a.score.pct > b.score.pct ? a : b))
 }
@@ -43,16 +49,31 @@ function todayISO() {
   return new Date().toISOString().slice(0, 10)
 }
 
+// Firestore path of an exam's leaderboard: CCAR-F keeps leaderboard/{uid}, other exams
+// use leaderboards/{examId}/entries/{uid} (mirrors functions/examBank.js leaderboardPath).
+export function leaderboardPath(examId) {
+  return examId === DEFAULT_EXAM_ID ? ['leaderboard'] : ['leaderboards', examId, 'entries']
+}
+
+// The exam's leaderboard rows when Firestore has none (or is unreachable).
+function fallbackBoard(examId) {
+  return examId === DEFAULT_EXAM_ID ? SEED_LEADERBOARD : []
+}
+
+// The in-progress attempt is shared by all exams (one at a time); `active` may belong
+// to an exam other than the selected one, which PracticeExam handles.
 export function useExamAttempts() {
   const { user } = useAuth()
-  const [attempts, setAttempts] = useState([])
+  const { examId, blueprint, papers } = useExam()
+  const [allAttempts, setAttempts] = useState([])
   // An in-progress attempt from the old bank can't be finished any more.
   const [active, setActive] = useState(() => {
     const a = loadActive()
     return a && isV2(a) ? a : null
   })
   const activeRef = useRef(active)
-  const [posted, setPosted] = useState(() => loadPosted())
+  const [postedState, setPostedState] = useState(() => ({ examId, entry: loadPosted(examId) }))
+  const posted = postedState.examId === examId ? postedState.entry : loadPosted(examId)
   // Real Firestore leaderboard (Part B). Null while loading; falls back to SEED_LEADERBOARD.
   const [leaderboard, setLeaderboard] = useState(null)
   // Attempts kept only in memory (preview builds, signed in): they are not
@@ -65,9 +86,10 @@ export function useExamAttempts() {
     return unsub
   }, [user])
 
-  // subscribe to real leaderboard from Firestore
+  // subscribe to the selected exam's leaderboard in Firestore
   useEffect(() => {
-    const ref = collection(db, 'leaderboard')
+    setLeaderboard(null)
+    const ref = collection(db, ...leaderboardPath(examId))
     const q = query(ref, orderBy('bestScore', 'desc'))
     const unsub = onSnapshot(q, (snap) => {
       const rows = snap.docs.map((d) => {
@@ -80,13 +102,13 @@ export function useExamAttempts() {
           isYou: user?.uid === d.id,
         }
       })
-      setLeaderboard(rows.length > 0 ? rows : SEED_LEADERBOARD)
+      setLeaderboard(rows.length > 0 ? rows : fallbackBoard(examId))
     }, () => {
       // on error (e.g. offline), fall back to seed
-      setLeaderboard(SEED_LEADERBOARD)
+      setLeaderboard(fallbackBoard(examId))
     })
     return unsub
-  }, [user])
+  }, [user, examId])
 
   // keep activeRef in sync with active state (avoids state-setter side-effects)
   useEffect(() => {
@@ -137,15 +159,19 @@ export function useExamAttempts() {
     setActive((a) => (a ? { ...a, flags: { ...a.flags, [i]: !a.flags[i] } } : a))
   }, [])
 
-  // startAttempt: practice and preview builds run client-side; timed goes through the server
-  const startAttempt = useCallback(async (mode, paperId = 'p1') => {
+  // startAttempt: practice and preview builds run client-side; timed goes through the server.
+  // Always for the selected exam; the paper defaults to its first one.
+  const startAttempt = useCallback(async (mode, paperIdArg) => {
     if (activeRef.current) return // don't overwrite an in-progress attempt
+    const paperId = paperIdArg || papers[0]?.id
+    if (!paperId) throw new Error(`no mock papers for ${examId} yet`)
     const base = {
       mode,
       bankVersion: BANK_VERSION,
+      examId,
       paperId,
       createdAt: Date.now(),
-      durationMs: mode === 'timed' ? DURATION_MIN * 60 * 1000 : null,
+      durationMs: mode === 'timed' ? blueprint.minutes * 60 * 1000 : null,
       answers: {},
       flags: {},
       checked: {},
@@ -158,7 +184,7 @@ export function useExamAttempts() {
     })
     try {
       if (EXAM_SOURCE === 'bundled') {
-        const set = practiceSet(await loadBundledBank(), paperId)
+        const set = practiceSet(await loadBundledBank(examId), paperId)
         setActive({
           ...base,
           ...fromSet(set),
@@ -168,18 +194,24 @@ export function useExamAttempts() {
         return
       }
       if (mode === 'practice') {
-        const { data } = await getPracticeExamFn({ paperId })
+        const { data } = await getPracticeExamFn({ examId, paperId })
         setActive({ ...base, ...fromSet(data), id: `a${Date.now()}_${Math.random().toString(36).slice(2, 7)}` })
         return
       }
       // timed: the server returns a session and questions without the answer key
-      const { data } = await startExamFn({ mode: 'timed', paperId })
-      setActive({ ...base, ...fromSet(data), id: data.sessionId, sessionId: data.sessionId })
+      const { data } = await startExamFn({ mode: 'timed', examId, paperId })
+      setActive({
+        ...base,
+        ...fromSet(data),
+        durationMs: data.durationMs ?? base.durationMs,
+        id: data.sessionId,
+        sessionId: data.sessionId,
+      })
     } catch (err) {
       console.error('starting the exam failed', err)
       throw err
     }
-  }, [])
+  }, [examId, blueprint, papers])
 
   // submit: client-side scoring when the instances carry the key; otherwise submitExam
   const submit = useCallback(async () => {
@@ -189,7 +221,9 @@ export function useExamAttempts() {
 
     if (currentActive.mode === 'practice' || currentActive.localOnly) {
       setActive(() => null)
-      const { score, results } = scoreInstances(currentActive.instances, currentActive.answers)
+      const { score, results } = scoreInstances(
+        getBlueprint(examIdOf(currentActive)), currentActive.instances, currentActive.answers,
+      )
       const record = { ...done, score }
       if (currentActive.localOnly) {
         record.review = results.map((r, i) => ({
@@ -228,26 +262,32 @@ export function useExamAttempts() {
   const postToLeaderboard = useCallback(async (handle, anon) => {
     if (!user) return
     try {
-      await postToLeaderboardFn({ displayName: handle || user.displayName || '', anonymous: anon })
+      await postToLeaderboardFn({ displayName: handle || user.displayName || '', anonymous: anon, examId })
       // leaderboard subscription will update automatically via onSnapshot
     } catch (err) {
       console.error('postToLeaderboard failed', err)
       throw err
     }
-  }, [user])
+  }, [user, examId])
 
   const unpost = useCallback(() => {
-    clearPosted()
-    setPosted(null)
+    clearPosted(examId)
+    setPostedState({ examId, entry: null })
     // Note: removing from Firestore leaderboard requires a delete callable (Part B follow-up)
     // For now, the local posted state is cleared; the Firestore entry persists until manually removed.
-  }, [])
+  }, [examId])
+
+  // Completed attempts of the selected exam only.
+  const attempts = useMemo(
+    () => attemptsForExam(sessionOnly.length ? [...sessionOnly, ...allAttempts] : allAttempts, examId),
+    [sessionOnly, allAttempts, examId],
+  )
 
   return {
-    attempts: sessionOnly.length ? [...sessionOnly, ...attempts] : attempts,
+    attempts,
     active,
     posted,
-    leaderboard: leaderboard ?? SEED_LEADERBOARD,
+    leaderboard: leaderboard ?? fallbackBoard(examId),
     startAttempt,
     discardActive,
     select,

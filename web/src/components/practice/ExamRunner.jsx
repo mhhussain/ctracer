@@ -4,18 +4,22 @@ import OptionCard from './OptionCard';
 import ProgressGrid from './ProgressGrid';
 import DomainChip from './DomainChip';
 import ScenarioPanel from './ScenarioPanel';
-import { TASK_STATEMENTS, normalizeSelection } from '../../lib/examEngine';
-import { isAnswered } from '../../lib/attemptModel';
+import { normalizeSelection } from '../../lib/examEngine';
+import { isAnswered, examIdOf } from '../../lib/attemptModel';
+import { examValue } from '../../exams/ExamContext';
 
 const LETTERS = ["A", "B", "C", "D", "E"];
 const COUNT_WORD = { 2: "two", 3: "three" };
 
 export default function ExamRunner({ attempt, current, secondsLeft, onSelect, onCheck, onFlag, onNav, onPrev, onNext, onSubmit, onExit, defaultNavOpen }) {
   const [navOpen, setNavOpen] = useState(!!defaultNavOpen);
+  // The attempt's own exam, so task titles and domains always match its questions.
+  const { blueprint, content } = examValue(examIdOf(attempt));
+  const taskTitles = blueprint.taskStatements;
   const inst = attempt.instances[current];
   const total = attempt.instances.length;
   const scenarios = attempt.scenarios ?? [];
-  const scenIdx = scenarios.findIndex((s) => s.id === inst.scenarioId);
+  const scenIdx = inst.scenarioId ? scenarios.findIndex((s) => s.id === inst.scenarioId) : -1;
   const scenario = scenIdx >= 0 ? scenarios[scenIdx] : null;
   const firstOfScenario = current === 0 || attempt.instances[current - 1].scenarioId !== inst.scenarioId;
 
@@ -69,15 +73,16 @@ export default function ExamRunner({ attempt, current, secondsLeft, onSelect, on
             scenario={scenario}
             index={scenIdx}
             count={scenarios.length}
+            archetypes={blueprint.archetypes}
             defaultOpen={firstOfScenario}
           />
 
           <div className="pe-qcard">
             <div className="pe-q-meta">
               <div className="pe-q-tags">
-                <DomainChip domainId={inst.domain} />
+                <DomainChip domainId={inst.domain} domains={content.DOMAINS} />
                 {inst.task ? (
-                  <span className="pe-q-task">Task {inst.task}{TASK_STATEMENTS[inst.task] ? ` · ${TASK_STATEMENTS[inst.task]}` : ""}</span>
+                  <span className="pe-q-task">Task {inst.task}{taskTitles[inst.task] ? ` · ${taskTitles[inst.task]}` : ""}</span>
                 ) : null}
               </div>
               <button className={`pe-flag ${flagged ? "is-on" : ""}`} onClick={onFlag}>

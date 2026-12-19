@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
-import { PASS_SCALED, TASK_STATEMENTS, DOMAINS_V2 } from '../../lib/examEngine';
-import { isV2, reviewRows } from '../../lib/attemptModel';
-import { DOMAINS } from '../../data/index';
+import { isV2, reviewRows, examIdOf } from '../../lib/attemptModel';
+import { examValue } from '../../exams/ExamContext';
 import ScoreRing from './ScoreRing';
 import DomainBars from './DomainBars';
 import DomainChip from './DomainChip';
@@ -11,6 +10,10 @@ const LETTERS = ["A", "B", "C", "D", "E"];
 export default function ResultsReview({ attempt, posted, onPost, onRetake, onHome, onLeaderboard }) {
   const [filter, setFilter] = useState("all");
   const [domain, setDomain] = useState("all");
+  // Read domains, weights and task titles from the attempt's own exam (attempts without examId are CCAR-F).
+  const { blueprint, content } = examValue(examIdOf(attempt));
+  const DOMAINS = content.DOMAINS;
+  const maxScaled = blueprint.scale[1];
   const score = attempt.score;
   const v2 = isV2(attempt);
   const isTimed = attempt.mode === "timed";
@@ -46,11 +49,11 @@ export default function ResultsReview({ attempt, posted, onPost, onRetake, onHom
           <h2 className="pe-res-title">{score.pass ? "You passed" : "Not yet, keep going"}</h2>
           <p className="pe-res-sub">
             {score.correct} of {score.total} correct
-            {v2 ? `, a scaled score of ${score.scaled} out of 1000. The pass mark is ${PASS_SCALED}.` : ` (${score.pct}%).`}
+            {v2 ? `, a scaled score of ${score.scaled} out of ${maxScaled}. The pass mark is ${blueprint.pass}.` : ` (${score.pct}%).`}
             {weakest ? ` Your weakest domain was D${weakest.d.num} ${weakest.d.short}.` : ""}
           </p>
           <div className="pe-res-actions">
-            {!attempt.legacy ? <button className="ghost-btn" onClick={onRetake}>Retake</button> : null}
+            {!attempt.legacy && onRetake ? <button className="ghost-btn" onClick={onRetake}>Retake</button> : null}
             <button className="ghost-btn" onClick={onHome}>Back to hub</button>
             {canPost && !posted ? (
               <button className="primary-btn" onClick={onPost}>Post to leaderboard →</button>
@@ -63,7 +66,7 @@ export default function ResultsReview({ attempt, posted, onPost, onRetake, onHom
         </div>
         <div className="pe-res-hero-r">
           {v2 ? (
-            <ScoreRing pct={score.scaled / 10} pass={score.pass} size={150} display={String(score.scaled)} sub="/ 1000" />
+            <ScoreRing pct={(score.scaled / maxScaled) * 100} pass={score.pass} size={150} display={String(score.scaled)} sub={`/ ${maxScaled}`} />
           ) : (
             <ScoreRing pct={score.pct} pass={score.pass} size={150} />
           )}
@@ -73,7 +76,7 @@ export default function ResultsReview({ attempt, posted, onPost, onRetake, onHom
       <div className="pe-res-grid">
         <div className="card pe-res-dom">
           <div className="card-head"><h3>Per-domain breakdown</h3></div>
-          <DomainBars perDomain={score.perDomain} />
+          <DomainBars perDomain={score.perDomain} domains={DOMAINS} />
         </div>
         <div className="card pe-res-summary">
           <div className="card-head"><h3>{v2 ? "Score by domain" : "At a glance"}</h3></div>
@@ -81,14 +84,14 @@ export default function ResultsReview({ attempt, posted, onPost, onRetake, onHom
             <table className="pe-points">
               <thead><tr><th>Domain</th><th>Weight</th><th>Points</th></tr></thead>
               <tbody>
-                {DOMAINS_V2.map((d) => (
+                {blueprint.domains.map((d) => (
                   <tr key={d.id}>
                     <td>D{d.num}</td>
                     <td>{d.weight}%</td>
-                    <td>{score.points[d.id] ?? 0} / {d.weight * 10}</td>
+                    <td>{score.points[d.id] ?? 0} / {Math.round((d.weight / 100) * maxScaled)}</td>
                   </tr>
                 ))}
-                <tr className="pe-points-total"><td>Total</td><td>100%</td><td>{score.scaled} / 1000</td></tr>
+                <tr className="pe-points-total"><td>Total</td><td>100%</td><td>{score.scaled} / {maxScaled}</td></tr>
               </tbody>
             </table>
           ) : (
@@ -131,8 +134,8 @@ export default function ResultsReview({ attempt, posted, onPost, onRetake, onHom
             <div key={row.i} className={`pe-rev-item ${row.isCorrect ? "is-correct" : "is-wrong"}`}>
               <div className="pe-rev-top">
                 <span className="pe-rev-num">Q{row.i + 1}</span>
-                <DomainChip domainId={row.inst.domain} />
-                {row.inst.task ? <span className="pe-q-task">Task {row.inst.task}{TASK_STATEMENTS[row.inst.task] ? ` · ${TASK_STATEMENTS[row.inst.task]}` : ""}</span> : null}
+                <DomainChip domainId={row.inst.domain} domains={DOMAINS} />
+                {row.inst.task ? <span className="pe-q-task">Task {row.inst.task}{blueprint.taskStatements[row.inst.task] ? ` · ${blueprint.taskStatements[row.inst.task]}` : ""}</span> : null}
                 <span className={`pe-rev-badge ${row.isCorrect ? "ok" : row.skipped ? "skip" : "bad"}`}>
                   {row.isCorrect ? "✓ Correct" : row.skipped ? "— Skipped" : "✕ Incorrect"}
                 </span>

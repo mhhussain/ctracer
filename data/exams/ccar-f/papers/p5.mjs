@@ -1,4 +1,4 @@
-// data/v2/papers/p5.mjs — Mock exam 5 (original content for ctracer bank v2)
+// data/exams/ccar-f/papers/p5.mjs — Mock exam 5 (original content for ctracer bank v2)
 export default {
   paper: {
     id: 'p5',

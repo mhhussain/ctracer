@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CERT, DOMAINS } from '../data/index'
-import { TASK_CONTENT, SCENARIO_ARCHETYPES, DOCS_DRIFT } from '../data/curriculum'
+import { useExam } from '../exams/ExamContext'
 import Card from '../components/Card'
 import DomainTag from '../components/DomainTag'
 
@@ -18,44 +17,55 @@ function arc(startDeg, endDeg) {
   return `M ${x1} ${y1} A ${R} ${R} 0 ${large} 1 ${x2} ${y2} L ${x3} ${y3} A ${r} ${r} 0 ${large} 0 ${x4} ${y4} Z`
 }
 
-const totalWeight = DOMAINS.reduce((s, d) => s + d.weight, 0)
-const maxWeight = Math.max(...DOMAINS.map((d) => d.weight))
-const taskCount = DOMAINS.reduce((s, d) => s + d.tasks.length, 0)
-const DOMAIN_MAP = Object.fromEntries(DOMAINS.map((d) => [d.id, d]))
 // Approximate points one item is worth in each domain (weight share of 1000 spread over its items).
 const pointsPerItem = (d) => Math.round((d.weight * 10) / d.questions)
-let acc = 0
-const slices = DOMAINS.map((d) => {
-  const start = acc
-  const end = acc + d.weight
-  acc = end
-  return { ...d, startDeg: (start / totalWeight) * 360, endDeg: (end / totalWeight) * 360 }
-})
 
-const FACTS = [
-  { k: 'Exam code', v: CERT.code },
-  { k: 'Items', v: `${CERT.totalQuestions} items` },
-  { k: 'Time', v: `${CERT.durationMin} minutes` },
-  { k: 'Pass mark', v: `${CERT.passScaled} scaled (out of 1,000)` },
-  { k: 'Fee', v: CERT.fee },
-  { k: 'Delivery', v: CERT.delivery },
-  { k: 'Results', v: CERT.scoring },
-  { k: 'Valid for', v: CERT.validity },
-  { k: 'Retakes', v: CERT.retakes },
-  { k: 'Renewal', v: CERT.renewal },
-  { k: 'Scenarios', v: CERT.scenarios },
-  { k: 'Exam guide', v: CERT.guideNote },
-]
+const NUM_WORD = { 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten' }
+
+function factsFor(CERT) {
+  return [
+    { k: 'Exam code', v: CERT.code },
+    { k: 'Items', v: `${CERT.totalQuestions} items` },
+    { k: 'Time', v: `${CERT.durationMin} minutes` },
+    { k: 'Pass mark', v: `${CERT.passScaled} scaled (out of 1,000)` },
+    { k: 'Fee', v: CERT.fee },
+    { k: 'Audience', v: CERT.audience },
+    { k: 'Delivery', v: CERT.delivery },
+    { k: 'Results', v: CERT.scoring },
+    { k: 'Valid for', v: CERT.validity },
+    { k: 'Retakes', v: CERT.retakes },
+    { k: 'Renewal', v: CERT.renewal },
+    { k: 'Scenarios', v: CERT.scenarios },
+    { k: 'Exam guide', v: CERT.guideNote },
+  ].filter((f) => f.v)
+}
 
 const DRIFT_PREVIEW = 6
 
 export default function ExamBlueprint() {
   const navigate = useNavigate()
+  const { content } = useExam()
+  const { CERT, DOMAINS, TASK_CONTENT, SCENARIO_ARCHETYPES, DOCS_DRIFT } = content
   const [hovered, setHovered] = useState(null)
   const [expanded, setExpanded] = useState('d1')
   const [showAllDrift, setShowAllDrift] = useState(false)
   const drift = showAllDrift ? DOCS_DRIFT : DOCS_DRIFT.slice(0, DRIFT_PREVIEW)
   const [first, last] = [DOMAINS[0], DOMAINS[DOMAINS.length - 1]]
+
+  const totalWeight = DOMAINS.reduce((s, d) => s + d.weight, 0)
+  const maxWeight = Math.max(...DOMAINS.map((d) => d.weight))
+  const heaviest = DOMAINS.find((d) => d.weight === maxWeight)
+  const taskCount = DOMAINS.reduce((s, d) => s + d.tasks.length, 0)
+  const DOMAIN_MAP = Object.fromEntries(DOMAINS.map((d) => [d.id, d]))
+  let acc = 0
+  const slices = DOMAINS.map((d) => {
+    const start = acc
+    const end = acc + d.weight
+    acc = end
+    return { ...d, startDeg: (start / totalWeight) * 360, endDeg: (end / totalWeight) * 360 }
+  })
+  const FACTS = factsFor(CERT)
+  const partsWord = NUM_WORD[DOMAINS.length] ?? DOMAINS.length
 
   return (
     <div className="screen-container">
@@ -66,7 +76,7 @@ export default function ExamBlueprint() {
             <h2 className="sec-title">{CERT.name}</h2>
             <p className="sec-desc">
               {CERT.code} · {CERT.totalQuestions} items · {CERT.durationMin} min · pass at {CERT.passScaled} ·
-              {' '}5 domains, {taskCount} task statements · guide {CERT.guideVersion}
+              {' '}{DOMAINS.length} domains, {taskCount} task statements · guide {CERT.guideVersion}
             </p>
           </div>
         </header>
@@ -127,8 +137,8 @@ export default function ExamBlueprint() {
           <Card className="bp-bars">
             <h3>Weight & task statements</h3>
             <p className="muted-sm">
-              Domain 1 carries the most marks. Question counts are the split one {CERT.totalQuestions}-item practice
-              paper uses.
+              Domain {heaviest.num} carries the most marks. Question counts are the split one {CERT.totalQuestions}-item
+              practice paper uses.
             </p>
             <div className="bars">
               {DOMAINS.map((d) => (
@@ -193,18 +203,22 @@ export default function ExamBlueprint() {
                           {d.tasks.map((t) => (
                             <li key={t}>
                               <span className="lr-ts-id">{t}</span>
-                              <span className="topic-name">{TASK_CONTENT[t].title}</span>
+                              <span className="topic-name">{TASK_CONTENT[t]?.title}</span>
                             </li>
                           ))}
                         </ul>
                       </div>
                       <div>
-                        <div className="col-head">Anti-patterns to know</div>
-                        <ul className="anti-list">
-                          {d.antiPatterns.map((ap, i) => (
-                            <li key={i}><span className="anti-x">✕</span>{ap}</li>
-                          ))}
-                        </ul>
+                        {d.antiPatterns.length > 0 && (
+                          <>
+                            <div className="col-head">Anti-patterns to know</div>
+                            <ul className="anti-list">
+                              {d.antiPatterns.map((ap, i) => (
+                                <li key={i}><span className="anti-x">✕</span>{ap}</li>
+                              ))}
+                            </ul>
+                          </>
+                        )}
                         <button
                           className="link-btn"
                           style={{ marginTop: 12, display: 'block' }}
@@ -250,7 +264,7 @@ export default function ExamBlueprint() {
             <h3>How scoring works</h3>
             <p className="muted-sm">
               Results come as a scaled score. This app estimates it by letting each domain contribute
-              {' '}<code>weight × 1000 × share correct</code> and adding the five parts. {CERT.passScaled} passes.
+              {' '}<code>weight × 1000 × share correct</code> and adding the {partsWord} parts. {CERT.passScaled} passes.
             </p>
             <table className="ref-tab lr-score-tab">
               <thead>
@@ -281,11 +295,12 @@ export default function ExamBlueprint() {
         </div>
       </section>
 
-      {/* Scenario archetypes */}
+      {/* Scenario archetypes (only for exams whose guide publishes them) */}
+      {SCENARIO_ARCHETYPES.length > 0 && (
       <section className="sec">
         <header className="sec-head">
           <div>
-            <h2 className="sec-title">The six scenario types</h2>
+            <h2 className="sec-title">The {NUM_WORD[SCENARIO_ARCHETYPES.length] ?? SCENARIO_ARCHETYPES.length} scenario types</h2>
             <p className="sec-desc">
               Each sitting draws four of these, with several questions on each, so read the setup and its constraints
               before the first question.
@@ -307,8 +322,10 @@ export default function ExamBlueprint() {
           ))}
         </div>
       </section>
+      )}
 
       {/* Docs drift */}
+      {DOCS_DRIFT.length > 0 && (
       <section className="sec">
         <header className="sec-head">
           <div>
@@ -336,6 +353,7 @@ export default function ExamBlueprint() {
           )}
         </Card>
       </section>
+      )}
     </div>
   )
 }

@@ -1,12 +1,15 @@
-import { scoreLabel, trendValue, PASS_TREND, isV2 } from '../../lib/attemptModel';
+import { scoreLabel, trendValue, passTrend, isV2, examIdOf } from '../../lib/attemptModel';
 import Sparkline from './Sparkline';
-import { PAPERS } from '../../data/papers.generated';
+import { PAPERS_BY_EXAM } from '../../data/papers.generated';
+
+const paperTitle = (a) => PAPERS_BY_EXAM[examIdOf(a)]?.find((p) => p.id === a.paperId)?.title;
 
 export function fmtDate(ms) {
   return new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
 
-export default function HistoryView({ attempts, onOpen, onStart }) {
+// attempts: one exam's attempts; passScaled: that exam's pass mark (720 / 1000).
+export default function HistoryView({ attempts, passScaled = 720, onOpen, onStart }) {
   if (!attempts.length) {
     return (
       <div className="card pe-empty pe-empty-lg">
@@ -22,8 +25,8 @@ export default function HistoryView({ attempts, onOpen, onStart }) {
   return (
     <div className="pe-history">
       <div className="card pe-trend">
-        <div className="card-head"><h3>Score trend</h3><span className="muted-xs">{attempts.length} attempts · pass line 720 / 1000 (72%)</span></div>
-        <Sparkline points={pts} pass={PASS_TREND} />
+        <div className="card-head"><h3>Score trend</h3><span className="muted-xs">{attempts.length} attempts · pass line {passScaled} / 1000 ({passTrend(passScaled)}%)</span></div>
+        <Sparkline points={pts} pass={passTrend(passScaled)} />
       </div>
       <div className="card pe-hist-list">
         <div className="card-head"><h3>All attempts</h3></div>
@@ -35,7 +38,7 @@ export default function HistoryView({ attempts, onOpen, onStart }) {
             <button key={a.id || ri} className="pe-hist-row" onClick={() => onOpen(a)}>
               <span className={`pe-hist-mode mode-${a.mode}`}>
                 {a.mode === "timed" ? "Timed" : "Practice"}
-                <span className="pe-hist-paper">{isV2(a) ? (a.paperTitle || PAPERS.find((p) => p.id === a.paperId)?.title || "") : "old bank"}</span>
+                <span className="pe-hist-paper">{isV2(a) ? (a.paperTitle || paperTitle(a) || "") : "old bank"}</span>
               </span>
               <span className="pe-hist-score" style={{ color: a.score.pass ? "var(--ok)" : "var(--fail)" }}>{scoreLabel(a)}</span>
               <span><span className={`pe-pill ${a.score.pass ? "pass" : "fail"}`}>{a.score.pass ? "Pass" : "Fail"}</span></span>

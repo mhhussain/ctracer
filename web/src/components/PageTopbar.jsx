@@ -1,16 +1,23 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useProgress } from '../hooks/useProgress'
-import { DOMAINS } from '../data/index'
+import { useExam } from '../exams/ExamContext'
 
-const ROUTE_META = {
-  '/': { title: 'Dashboard', sub: 'Your Claude Certified Architect – Foundations prep at a glance' },
-  '/blueprint': { title: 'Exam Blueprint', sub: '5 domains · 60 questions · 120 minutes' },
-  '/concepts': { title: 'Key Concepts', sub: 'Quick reference for exam day' },
-  '/practice-exam': { title: 'Practice Exam', sub: '5 mock exams · 60 questions · timed or practice · 720 to pass' },
-  '/exam-day': { title: 'Exam Day Checklist', sub: 'One last gut-check before you sit the exam' },
-  '/profile': { title: 'Profile', sub: 'Account & settings' },
-  '/mobile': { title: 'Mobile App', sub: 'Download the iOS & Android companion' },
+// Titles and subtitles per route, for the selected exam.
+function routeMeta({ blueprint, content, papers }) {
+  const { CERT, DOMAINS } = content
+  const mocks = papers.length
+    ? `${papers.length} mock exam${papers.length === 1 ? '' : 's'}`
+    : 'Mock exams coming'
+  return {
+    '/': { title: 'Dashboard', sub: `Your ${CERT.name} prep at a glance` },
+    '/blueprint': { title: 'Exam Blueprint', sub: `${DOMAINS.length} domains · ${blueprint.items} questions · ${blueprint.minutes} minutes` },
+    '/concepts': { title: 'Key Concepts', sub: 'Quick reference for exam day' },
+    '/practice-exam': { title: 'Practice Exam', sub: `${mocks} · ${blueprint.items} questions · timed or practice · ${blueprint.pass} to pass` },
+    '/exam-day': { title: 'Exam Day Checklist', sub: 'One last gut-check before you sit the exam' },
+    '/profile': { title: 'Profile', sub: 'Account & settings' },
+    '/mobile': { title: 'Mobile App', sub: 'Download the iOS & Android companion' },
+  }
 }
 
 function daysUntil(dateStr) {
@@ -21,17 +28,19 @@ export default function PageTopbar({ onMenuClick }) {
   const location = useLocation()
   const navigate = useNavigate()
   const { progress, setExamDate } = useProgress()
+  const exam = useExam()
+  const DOMAINS = exam.content.DOMAINS
   const [modalOpen, setModalOpen] = useState(false)
   const [dateInput, setDateInput] = useState(progress.examDate ?? '')
 
   // Derive title/sub from path, including dynamic /domain/:id
-  let meta = ROUTE_META[location.pathname]
+  let meta = routeMeta(exam)[location.pathname]
   if (!meta) {
     const domainMatch = location.pathname.match(/^\/domain\/(.+)$/)
     if (domainMatch) {
       const d = DOMAINS.find((x) => x.id === domainMatch[1])
       meta = d
-        ? { title: d.name, sub: `D${d.num} of 5 · ${d.weight}% of exam` }
+        ? { title: d.name, sub: `D${d.num} of ${DOMAINS.length} · ${d.weight}% of exam` }
         : { title: 'Domain', sub: '' }
     } else {
       meta = { title: '', sub: '' }
@@ -102,7 +111,7 @@ export default function PageTopbar({ onMenuClick }) {
             <div className="modal-head">
               <div>
                 <div className="modal-eyebrow">Exam date</div>
-                <h2 className="modal-title">Set your exam date</h2>
+                <h2 className="modal-title">Set your {exam.blueprint.code} exam date</h2>
               </div>
               <button className="x-btn" onClick={() => setModalOpen(false)} aria-label="Close">×</button>
             </div>

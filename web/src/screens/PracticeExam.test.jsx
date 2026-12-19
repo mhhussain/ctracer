@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom'
 import PracticeExam from './PracticeExam'
 import { AuthProvider } from '../lib/AuthContext'
 import { clearExamStorage } from '../lib/examStorage'
+import { ExamProvider } from '../exams/ExamContext'
 
 // Mock firebase/auth so AuthProvider doesn't need a real Firebase app.
 // onAuthStateChanged calls back with null (signed-out) synchronously.
@@ -26,21 +27,23 @@ vi.mock('firebase/firestore', () => ({
 }))
 
 // Mock functions so firebase.js init (getFunctions + connectFunctionsEmulator)
-// and the exam callables don't require a live backend in tests.
-// Mock functions so firebase.js init (getFunctions + connectFunctionsEmulator)
 // and the exam callables don't require a live backend. getPracticeExam returns
-// a real v2 paper built by the shared engine.
+// a real paper of the requested exam built by the shared engine.
 vi.mock('firebase/functions', async () => {
-  const { BANK } = await import('../../../data/v2/bank.mjs')
-  const { practiceSet } = await import('../../../data/v2/engine.mjs')
+  const { BANKS } = await import('../../../data/exams/banks.mjs')
+  const { practiceSet } = await import('../../../data/exams/engine.mjs')
   return {
     getFunctions: vi.fn(() => ({})),
     connectFunctionsEmulator: vi.fn(),
-    httpsCallable: vi.fn(() => vi.fn(async (req) => ({ data: practiceSet(BANK, req?.paperId || 'p1') }))),
+    httpsCallable: vi.fn(() => vi.fn(async (req) => ({
+      data: practiceSet(BANKS[req?.examId || 'ccar-f'], req?.paperId || 'p1'),
+    }))),
   }
 })
 
-const wrap = (ui) => render(<AuthProvider><MemoryRouter>{ui}</MemoryRouter></AuthProvider>)
+const wrap = (ui, examId = 'ccar-f') => render(
+  <AuthProvider><ExamProvider initialExamId={examId}><MemoryRouter>{ui}</MemoryRouter></ExamProvider></AuthProvider>,
+)
 
 describe('PracticeExam', () => {
   beforeEach(() => clearExamStorage())
@@ -103,5 +106,23 @@ describe('PracticeExam', () => {
     await u.click(screen.getAllByRole('button', { name: /Leaderboard/i })[0])
     expect(screen.getByText(/No timed score yet/i)).toBeInTheDocument()
     expect(screen.getByText('agentsmith')).toBeInTheDocument()
+  })
+
+  it('runs a CCAR-P paper: 70 standalone items with no scenario panel', async () => {
+    const u = userEvent.setup()
+    wrap(<PracticeExam />, 'ccar-p')
+    expect(screen.queryByText('Mock papers for this exam are coming')).not.toBeInTheDocument()
+    await u.click(screen.getAllByRole('button', { name: /Start practice/i })[0])
+    expect(await screen.findByText(/of 70/i)).toBeInTheDocument()
+    expect(screen.queryByText(/Scenario 1 of/)).not.toBeInTheDocument()
+    expect(document.querySelector('.pe-q-situation')).toBeTruthy()
+  })
+
+  it('keeps an unfinished attempt to its own exam', async () => {
+    const u = userEvent.setup()
+    wrap(<PracticeExam />)
+    await u.click(screen.getAllByRole('button', { name: /Start practice/i })[0])
+    await screen.findByText(/of 60/i)
+    expect(JSON.parse(localStorage.getItem('ctracer_exam_active')).examId).toBe('ccar-f')
   })
 })

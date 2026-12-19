@@ -1,4 +1,4 @@
-// data/v2/papers/p1.mjs — Mock exam 1 (original items; see data/v2/AUTHORING.md)
+// data/exams/ccar-f/papers/p1.mjs — Mock exam 1 (original items; see data/exams/AUTHORING.md)
 export default {
   paper: {
     id: 'p1',

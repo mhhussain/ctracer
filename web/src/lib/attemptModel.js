@@ -1,7 +1,15 @@
 // web/src/lib/attemptModel.js
 // Helpers that let the UI treat v2 (scenario bank) attempts and attempts saved
-// from the old 60-question bank the same way.
-import { BANK_VERSION, PASS_SCALED, normalizeSelection } from './examEngine'
+// from the old 60-question bank the same way, and sort attempts by exam.
+import { BANK_VERSION, normalizeSelection, examIdOf } from './examEngine'
+
+export { examIdOf }
+
+// Attempts of one exam. Attempts saved before the multi-exam layout carry no examId:
+// they (and every old-bank attempt) belong to CCAR-F.
+export function attemptsForExam(attempts, examId) {
+  return (attempts ?? []).filter((a) => examIdOf(a) === examId)
+}
 
 // The old bank used a different domain order: d2 Claude Code, d3 Prompt, d4 Tools.
 export const LEGACY_DOMAIN_MAP = { d1: 'd1', d2: 'd3', d3: 'd4', d4: 'd2', d5: 'd5' }
@@ -34,7 +42,10 @@ export function trendValue(a) {
   return isV2(a) ? Math.round(a.score.scaled / 10) : a.score.pct
 }
 
-export const PASS_TREND = Math.round(PASS_SCALED / 10)
+// The pass mark on the 0-100 trend scale (720 / 1000 -> 72).
+export function passTrend(passScaled) {
+  return Math.round(passScaled / 10)
+}
 
 export function isAnswered(inst, sel) {
   const n = normalizeSelection(sel).length

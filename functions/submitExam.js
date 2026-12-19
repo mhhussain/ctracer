@@ -1,7 +1,7 @@
 // functions/submitExam.js
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
 import { getFirestore, FieldValue } from 'firebase-admin/firestore'
-import { loadBank, scoreTimedSession, cleanAnswers } from './examBank.js'
+import { loadBanks, scoreTimedSession, cleanAnswers, examIdOf } from './examBank.js'
 
 export const submitExam = onCall({ invoker: 'public' }, async (req) => {
   const { sessionId, answers } = req.data || {}
@@ -23,7 +23,7 @@ export const submitExam = onCall({ invoker: 'public' }, async (req) => {
     if (!session.qids || !session.paperId) {
       throw new HttpsError('failed-precondition', 'This exam was started on the old question bank. Please start a new one.')
     }
-    const result = scoreTimedSession(loadBank(), session, cleanAnswers(answers, session.qids.length))
+    const result = scoreTimedSession(loadBanks(), session, cleanAnswers(answers, session.qids.length))
     score = result.score
     review = result.review
     tx.update(sref, { submitted: true, submittedAt: FieldValue.serverTimestamp() })
@@ -34,6 +34,7 @@ export const submitExam = onCall({ invoker: 'public' }, async (req) => {
     await db.collection('users').doc(req.auth.uid).collection('exam_attempts').add({
       mode: session.mode,
       bankVersion: score.bankVersion,
+      examId: examIdOf(session), // sessions started before the multi-exam layout are CCAR-F
       paperId: session.paperId,
       score: {
         pct: score.pct, scaled: score.scaled, pass: score.pass, perDomain: score.perDomain,

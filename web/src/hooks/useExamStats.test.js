@@ -2,7 +2,9 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
 import { useExamStats, examStats } from './useExamStats'
 import { BANK_VERSION } from '../lib/examEngine'
-import { PAPERS } from '../data/papers.generated'
+import { PAPERS_BY_EXAM } from '../data/papers.generated'
+
+const PAPERS = PAPERS_BY_EXAM['ccar-f']
 
 // vi.mock factories are hoisted — variables must be created with vi.hoisted()
 const { mockUseAuth, mockSubscribe } = vi.hoisted(() => ({
@@ -18,10 +20,11 @@ vi.mock('../lib/examStorage', () => ({
 }))
 
 const dom = (correct, total) => ({ correct, total })
-function v2(paperId, scaled, { mode = 'practice', perDomain = {} } = {}) {
+function v2(paperId, scaled, { mode = 'practice', perDomain = {}, examId } = {}) {
   return {
     id: `${paperId}-${scaled}-${mode}`,
     bankVersion: BANK_VERSION,
+    ...(examId ? { examId } : {}),
     mode,
     paperId,
     score: { bankVersion: BANK_VERSION, scaled, pass: scaled >= 720, perDomain },
@@ -90,6 +93,39 @@ describe('examStats', () => {
     expect(s.domainAccuracy.d1).toEqual({ correct: 21, total: 28, pct: 75 })
     expect(s.domainAccuracy.d2).toEqual({ correct: 11, total: 11, pct: 100 })
     expect(s.domainAccuracy.d3).toBeUndefined()
+  })
+})
+
+describe('examStats per exam', () => {
+  it('counts only the chosen exam; attempts without examId are CCAR-F', () => {
+    const rows = [
+      v2('p1', 700),
+      v2('p2', 650, { examId: 'ccar-f' }),
+      v2('ccar-p-p1', 900, { mode: 'timed', examId: 'ccar-p', perDomain: { d7: dom(5, 5) } }),
+    ]
+    const f = examStats(rows)
+    expect(f.attempts).toBe(2)
+    expect(f.bestScaled).toBe(700)
+    expect(f.passedTimed).toBe(false)
+    expect(f.domainAccuracy.d7).toBeUndefined()
+    expect(examStats(rows, 'ccar-f')).toEqual(f)
+
+    const p = examStats(rows, 'ccar-p')
+    expect(p.attempts).toBe(1)
+    expect(p.bestScaled).toBe(900)
+    expect(p.passedTimed).toBe(true)
+    expect(p.domainAccuracy.d7.pct).toBe(100)
+    expect(p.papersTotal).toBe(PAPERS_BY_EXAM['ccar-p'].length)
+  })
+
+  it('an exam with no papers yet is never "all papers sat"', () => {
+    const s = examStats([], 'ccar-p')
+    if (PAPERS_BY_EXAM['ccar-p'].length === 0) {
+      expect(s.papersTotal).toBe(0)
+      expect(s.allPapersSat).toBe(false)
+    } else {
+      expect(s.allPapersSat).toBe(false)
+    }
   })
 })
 

@@ -6,7 +6,10 @@ import ExamDayChecklist from './ExamDayChecklist'
 import { clearProgress, saveProgress } from '../lib/storage'
 import { addLocalAttempt, clearExamStorage } from '../lib/examStorage'
 import { BANK_VERSION } from '../lib/examEngine'
-import { PAPERS } from '../data/papers.generated'
+import { PAPERS_BY_EXAM } from '../data/papers.generated'
+import { ExamProvider } from '../exams/ExamContext'
+
+const PAPERS = PAPERS_BY_EXAM['ccar-f']
 
 const wrap = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>)
 
@@ -135,5 +138,23 @@ describe('ExamDayChecklist', () => {
     // The hero card should have the is-ready class
     const hero = document.querySelector('.exam-hero.is-ready')
     expect(hero).not.toBeNull()
+  })
+
+  it('CCAR-P: its own facts, no scenario line, and ticks kept apart from CCAR-F', async () => {
+    const { unmount } = render(
+      <ExamProvider initialExamId="ccar-p"><MemoryRouter><ExamDayChecklist /></MemoryRouter></ExamProvider>,
+    )
+    expect(screen.getByText('70 items in 120 minutes')).toBeInTheDocument()
+    expect(screen.queryByText(/scenario types/)).not.toBeInTheDocument()
+    const boxes = screen.getAllByRole('checkbox')
+    expect(boxes[0]).not.toBeChecked() // no papers yet, so "sat all" can't be ticked
+    await userEvent.click(boxes[2])
+    expect(boxes[2]).toBeChecked()
+    unmount()
+    const saved = JSON.parse(localStorage.getItem('ctracer_progress'))
+    expect(saved.byExam['ccar-p'].exam_day.x3).toBe(true)
+    expect(saved.exam_day?.x3).toBeFalsy()
+    wrap(<ExamDayChecklist />)
+    expect(screen.getAllByRole('checkbox')[2]).not.toBeChecked()
   })
 })

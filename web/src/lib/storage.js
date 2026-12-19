@@ -58,3 +58,22 @@ export async function resetProgress(user) {
   const ref = doc(db, 'users', user.uid, 'progress', 'data')
   await setDoc(ref, DEFAULT_PROGRESS) // overwrite Firestore with clean defaults
 }
+
+// ---- selected certification exam (device-local, signed in or not) ----
+export const EXAM_CHOICE_KEY = 'ctracer_exam'
+
+export function loadSelectedExam() {
+  try {
+    return localStorage.getItem(EXAM_CHOICE_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function saveSelectedExam(examId) {
+  try {
+    localStorage.setItem(EXAM_CHOICE_KEY, examId)
+  } catch {
+    // private browsing — the choice still holds for this session
+  }
+}

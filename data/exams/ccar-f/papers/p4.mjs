@@ -1,4 +1,4 @@
-// data/v2/papers/p4.mjs — Mock exam 4 (original content).
+// data/exams/ccar-f/papers/p4.mjs — Mock exam 4 (original content).
 export default {
   "paper": {
     "id": "p4",
