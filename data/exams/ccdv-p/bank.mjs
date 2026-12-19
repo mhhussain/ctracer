@@ -3,6 +3,7 @@
 // here and add it to BANK, then run node data/exams/validate.mjs ccdv-p and node data/exams/export.mjs.
 import p1 from './papers/p1.mjs'
 import p2 from './papers/p2.mjs'
+import p3 from './papers/p3.mjs'
 
-export const BANK = [p1, p2]
+export const BANK = [p1, p2, p3]
 export default BANK
