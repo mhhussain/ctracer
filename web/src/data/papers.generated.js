@@ -201,6 +201,13 @@ export const PAPERS_BY_EXAM = {
       "blurb": "A housing association, a museum, a recruitment agency, a dental practice group, a local newspaper and a manufacturing firm's sales office using Claude and Claude Projects day to day, with no API or code.",
       "questionCount": 70,
       "scenarios": []
+    },
+    {
+      "id": "ccao-f-p4",
+      "title": "Mock exam 4",
+      "blurb": "A hotel group's guest services, a public library service, an insurance broker, a sports club, a property management office and a food bank network putting Claude and Claude Projects to work, with no API or code.",
+      "questionCount": 70,
+      "scenarios": []
     }
   ]
 }
