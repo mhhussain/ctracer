@@ -3,11 +3,13 @@
 // and, in preview builds only, the web app (VITE_EXAM_SOURCE=bundled).
 import ccarF from './ccar-f/bank.mjs'
 import ccarP from './ccar-p/bank.mjs'
+import ccaoF from './ccao-f/bank.mjs'
 import ccdvF from './ccdv-f/bank.mjs'
 
 export const BANKS = {
   'ccar-f': ccarF,
   'ccar-p': ccarP,
+  'ccao-f': ccaoF,
   'ccdv-f': ccdvF,
 }
 export default BANKS
