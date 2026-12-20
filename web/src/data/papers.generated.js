@@ -253,5 +253,28 @@ export const PAPERS_BY_EXAM = {
       "questionCount": 70,
       "scenarios": []
     }
+  ],
+  "ccdv-p": [
+    {
+      "id": "ccdv-p-p1",
+      "title": "Mock exam 1",
+      "blurb": "Production Claude systems at a payments processor, an e-commerce marketplace, a customer-support SaaS platform, a hospital records integrator, a streaming service and a platform team running coding agents across 300 repositories.",
+      "questionCount": 70,
+      "scenarios": []
+    },
+    {
+      "id": "ccdv-p-p2",
+      "title": "Mock exam 2",
+      "blurb": "Production Claude systems at a bank's fraud operations, a ride-hailing company, a global travel booking engine, a legal e-discovery platform, an online education provider at scale and a platform team running coding agents in CI for 2,000 engineers.",
+      "questionCount": 70,
+      "scenarios": []
+    },
+    {
+      "id": "ccdv-p-p3",
+      "title": "Mock exam 3",
+      "blurb": "Production Claude systems at an insurer's claims automation, a telecom's network-operations assistant, a global retailer's product catalogue pipeline, a public-sector benefits service, a cybersecurity vendor's triage agents and a game studio's live-ops platform team.",
+      "questionCount": 70,
+      "scenarios": []
+    }
   ]
 }

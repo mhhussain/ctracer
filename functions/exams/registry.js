@@ -7,8 +7,9 @@ import ccarF from './ccar-f/blueprint.js'
 import ccarP from './ccar-p/blueprint.js'
 import ccaoF from './ccao-f/blueprint.js'
 import ccdvF from './ccdv-f/blueprint.js'
+import ccdvP from './ccdv-p/blueprint.js'
 
-export const EXAMS = [ccarF, ccarP, ccaoF, ccdvF]
+export const EXAMS = [ccarF, ccarP, ccaoF, ccdvF, ccdvP]
 
 // Attempts, sessions and leaderboard entries saved before the multi-exam layout carry no
 // examId; they all belong to CCAR-F.
