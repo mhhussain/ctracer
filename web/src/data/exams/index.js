@@ -6,11 +6,13 @@
 import ccarF from './ccar-f/content.js'
 import ccarP from './ccar-p/content.js'
 import ccaoF from './ccao-f/content.js'
+import ccdvF from './ccdv-f/content.js'
 
 export const CONTENT_BY_EXAM = {
   'ccar-f': ccarF,
   'ccar-p': ccarP,
   'ccao-f': ccaoF,
+  'ccdv-f': ccdvF,
 }
 
 // Unknown ids fall back to CCAR-F (records saved before the multi-exam layout have no examId).

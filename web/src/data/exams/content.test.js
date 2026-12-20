@@ -14,7 +14,7 @@ const CONTENT_KEYS = [
 const DOMAIN_KEYS = ['id', 'num', 'short', 'name', 'weight', 'questions', 'color', 'hue', 'difficulty',
   'blurb', 'topics', 'build', 'antiPatterns', 'tasks']
 // Colours with dtag-* classes in index.css.
-const DOMAIN_COLORS = ['amber', 'sky', 'violet', 'emerald', 'pink', 'cyan', 'orange']
+const DOMAIN_COLORS = ['amber', 'sky', 'violet', 'emerald', 'pink', 'cyan', 'orange', 'lime']
 
 describe('CCAR-F Learn module', () => {
   it('CERT has required fields and current exam facts', () => {
