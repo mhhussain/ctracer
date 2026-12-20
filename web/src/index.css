@@ -241,12 +241,14 @@ code, kbd {
 .sb-domain-dot {
   width: 8px; height: 8px; border-radius: 2px;
   background: currentColor;
+  flex-shrink: 0; /* long domain names must not squeeze the dot to zero width */
 }
 .sb-domain-num {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--text-3);
   width: 18px;
+  flex-shrink: 0;
 }
 .sb-domain-w {
   margin-left: auto;
