@@ -1,5 +1,5 @@
 name: ctracer_mobile
-description: "A new Flutter project."
+description: "ctracer: Claude certification study companion (mock exams, practice drills, study material, flash cards)."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -30,24 +30,18 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  firebase_core: ^3.3.0
-  firebase_auth: ^5.1.0
-  cloud_firestore: ^5.2.0
-  shared_preferences: ^2.3.0
-  provider: ^6.1.0
-  go_router: ^14.0.0
-  flutter_hooks: ^0.20.0
   cupertino_icons: ^1.0.8
+  provider: ^6.1.6
+  shared_preferences: ^2.5.6
+  firebase_core: ^5.3.0
+  firebase_auth: ^7.2.0
+  cloud_firestore: ^7.3.0
+  purchases_flutter: ^12.5.0
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-
-  # The "flutter_lints" package below contains a set of recommended lints to
-  # encourage good coding practices. The lint set provided by the package is
-  # activated in the `analysis_options.yaml` file located at the root of your
-  # package. See that file for information about deactivating specific lint
-  # rules and activating additional ones.
   flutter_lints: ^6.0.0
 
 # For information on the generic Dart part of this file, see the
@@ -60,6 +54,11 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Exam content generated from data/exams/ and web/src/data/exams/ by
+  # `node data/exams/export.mjs` (repo root). Never edit these by hand.
+  assets:
+    - assets/exams/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

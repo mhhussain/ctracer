@@ -1,0 +1,35 @@
+{
+  "generatedBy": "data/exams/export.mjs",
+  "exams": [
+    {
+      "examId": "ccar-f",
+      "code": "CCAR-F",
+      "short": "CCA-F",
+      "name": "Claude Certified Architect – Foundations"
+    },
+    {
+      "examId": "ccar-p",
+      "code": "CCAR-P",
+      "short": "CCA-P",
+      "name": "Claude Certified Architect – Professional"
+    },
+    {
+      "examId": "ccao-f",
+      "code": "CCAO-F",
+      "short": "CCAO-F",
+      "name": "Claude Certified Associate – Foundations"
+    },
+    {
+      "examId": "ccdv-f",
+      "code": "CCDV-F",
+      "short": "CCDV-F",
+      "name": "Claude Certified Developer – Foundations"
+    },
+    {
+      "examId": "ccdv-p",
+      "code": "CCDV-P",
+      "short": "CCDV-P",
+      "name": "Claude Certified Developer – Professional"
+    }
+  ]
+}

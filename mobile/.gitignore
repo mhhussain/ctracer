@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local build settings for --dart-define-from-file (Firebase, RevenueCat). Never commit.
+/config/*.json
+!/config/example.json

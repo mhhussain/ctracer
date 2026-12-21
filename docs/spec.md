@@ -15,7 +15,7 @@ ctracer is a monorepo for two apps that help users prepare for the Claude Certif
 | App | Tech | Access | Deployment |
 |---|---|---|---|
 | Web | Vite + React | Free, public | Firebase Hosting |
-| Mobile | Flutter | $1.99 one-time | App Store + Play Store |
+| Mobile | Flutter | Free download + one-time in-app unlock | App Store + Play Store |
 
 ## Tech Stack
 
@@ -49,16 +49,14 @@ Each app implements a storage service that switches transparently between local 
 |---|---|---|
 | Dashboard | ✓ | ✓ |
 | Exam Blueprint | ✓ | ✓ |
-| Study Plan | — (removed) | ✓ |
-| Courses | — (removed) | ✓ |
-| Projects | — (removed) | ✓ |
+| Study Plan, Courses, Projects | — (removed) | — (removed) |
 | Domain Deep Dive | ✓ | ✓ |
 | Key Concepts | ✓ | ✓ |
-| Practice Exam | ✓ | — |
+| Practice Exam (mocks) | ✓ | ✓ (offline, scored on the phone) |
 | Exam Day Checklist | ✓ | ✓ |
 | Profile | ✓ | ✓ |
 | Mobile Download | ✓ | — |
-| Flashcards / Quiz | — | ✓ |
+| Flashcards / Practice drills | — | ✓ |
 
 ## Firestore Data Model
 
@@ -73,7 +71,7 @@ users/{uid}/
     exam_day:  { [itemId: string]: boolean }
 ```
 
-The web app no longer has the Study Plan, Courses or Projects screens; it focuses on the study material and the mock exams. It reads and writes only `exam_day` and `examDate` (plus `practiceScore`, kept for the mobile app), and passes any `courses`, `projects` or `tasks` keys through untouched. Mock exam results live in `users/{uid}/exam_attempts`.
+The web app no longer has the Study Plan, Courses or Projects screens; it focuses on the study material and the mock exams. It reads and writes only `exam_day` and `examDate` (plus `practiceScore`, kept for the mobile app), and passes any `courses`, `projects` or `tasks` keys through untouched. Mock exam results live in `users/{uid}/exam_attempts`; the mobile app adds its mocks there as `mode: 'practice'` with `source: 'mobile'` (so they never reach the leaderboard), and keeps drill history, flash cards and checklist ticks in `users/{uid}/mobile/{examId}`.
 
 Local storage uses the same shape, serialized to JSON.
 
@@ -99,6 +97,5 @@ Domain color coding (consistent across both apps):
 
 - Firebase Functions
 - Push notifications
-- In-app purchase implementation (handled by app stores)
 - Social features, leaderboards, sharing
 - Content management via Firestore (all study content is hardcoded)
