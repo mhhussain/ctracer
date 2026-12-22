@@ -30,10 +30,12 @@ Future<void> scrollPracticeTo(WidgetTester tester, Finder target) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> tapOption(WidgetTester tester, String letter) async {
-  await tester.ensureVisible(find.text(letter));
+/// Taps option [index] (0 = A) of the question on screen.
+Future<void> tapOption(WidgetTester tester, int index) async {
+  final option = find.byKey(ValueKey('option-$index'));
+  await tester.ensureVisible(option);
   await tester.pumpAndSettle();
-  await tester.tap(find.text(letter));
+  await tester.tap(option);
   await tester.pump();
 }
 
@@ -85,11 +87,12 @@ void main() {
     final check = find.widgetWithText(FilledButton, 'Check');
     expect(tester.widget<FilledButton>(check).onPressed, isNull, reason: 'nothing chosen yet');
     // Choose as many options as the question asks for.
-    final need = find.textContaining('Choose ').evaluate().isEmpty
+    final hint = find.byKey(const ValueKey('choose-hint'));
+    final need = hint.evaluate().isEmpty
         ? 1
-        : int.parse((tester.widget<Text>(find.textContaining('Choose ')).data!).replaceAll(RegExp(r'[^0-9]'), ''));
-    for (final letter in ['A', 'B', 'C'].take(need)) {
-      await tapOption(tester, letter);
+        : int.parse(tester.widget<Text>(hint).data!.replaceAll(RegExp(r'[^0-9]'), ''));
+    for (var i = 0; i < need; i++) {
+      await tapOption(tester, i);
     }
     await tester.tap(check);
     await tester.pumpAndSettle();
@@ -115,7 +118,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('1 of 60'), findsOneWidget);
-    await tapOption(tester, 'A');
+    await tapOption(tester, 0);
     await tester.tap(find.widgetWithText(TextButton, 'Submit'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Submit the mock?'), findsOneWidget);

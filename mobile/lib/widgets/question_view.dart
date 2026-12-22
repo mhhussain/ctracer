@@ -72,11 +72,16 @@ class QuestionView extends StatelessWidget {
         if (question.isMulti)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text('Choose ${question.select}.', style: TextStyle(color: theme.colorScheme.primary)),
+            child: Text(
+              'Choose ${question.select}.',
+              key: const ValueKey('choose-hint'),
+              style: TextStyle(color: theme.colorScheme.primary),
+            ),
           ),
         const SizedBox(height: 12),
         for (var i = 0; i < question.options.length; i++)
           _OptionTile(
+            key: ValueKey('option-$i'),
             letter: _letters[i],
             option: question.options[i],
             selected: selection.contains(i),
@@ -122,6 +127,7 @@ enum _OptState { plain, correct, wrong, dim }
 
 class _OptionTile extends StatelessWidget {
   const _OptionTile({
+    super.key,
     required this.letter,
     required this.option,
     required this.selected,
