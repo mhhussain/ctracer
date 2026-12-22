@@ -1,9 +1,13 @@
 # mobile — Flutter companion app
 
-A paid companion to the web app: the same study material, practice drills, timed mock exams
-and flash cards, for every exam in `data/exams/registry.mjs`, working offline.
+A paid companion to the web app with four tabs: Learn (each domain's reading material),
+Practice (drills, where you pick how many questions), Cards (flash cards) and Profile. It covers
+every exam in `data/exams/registry.mjs` and is fully offline: questions ship inside the app, there
+is no backend and no sign-in, and progress stays on the device.
+
 Sold as a paid download on the App Store and Google Play: there is no in-app purchase,
 and everything in the app is open once installed. The web app stays free and links to the stores.
+A change to the question bank reaches users only with a new app release.
 
 ## Commands
 
@@ -12,11 +16,9 @@ flutter pub get
 flutter analyze
 flutter test
 dart format lib test                      # CI fails on unformatted code (page width 120)
-flutter run --dart-define-from-file=config/dev.json
+flutter run
 ```
 
-`config/dev.json` is gitignored; copy `config/example.json` and fill it in. Every value is
-optional: without Firebase values the app is local-only (no sign-in or sync).
 
 ## Content: one source for web and mobile
 
@@ -37,24 +39,20 @@ Scoring is a Dart port of `data/exams/engine.mjs` (`lib/engine/scoring.dart`).
 
 ```
 lib/
-├── config/     env.dart (dart-define settings)
 ├── models/     exam.dart, learn.dart, attempt.dart — parsed from assets/exams/*.json
 ├── data/       exam_repository.dart — loads and caches ExamBundles
-├── engine/     scoring.dart, drills.dart, flashcards.dart — pure logic, unit tested
-├── services/   local_store, auth (Firebase), sync (Firestore); each has a no-op version
-├── state/      ChangeNotifiers: ExamState (current exam), AccountState (signed-in user), ProgressState
-├── screens/    one file per area: home, learn, practice, question_runner, results, flashcards, profile
+├── engine/     scoring.dart (drill results by domain), drills.dart, flashcards.dart — pure logic, unit tested
+├── services/   local_store (SharedPreferences)
+├── state/      ChangeNotifiers: ExamState (current exam), ProgressState (drills, question history, cards)
+├── screens/    learn, practice, drill, results, flashcards, profile
 └── widgets/    shared UI
 ```
 
-Screens read state through Provider and never call SharedPreferences or Firestore directly.
+Screens read state through Provider and never call SharedPreferences directly.
 Import `package:material_ui/material_ui.dart`, not `package:flutter/material.dart` (deprecated since Flutter 3.47).
 
-## Storage and sync
+## Storage
 
-- Everything is saved on the device first (SharedPreferences), so the app works offline.
-- Signed in (same Firebase email/password account as the web), finished mocks are copied to
-  `users/{uid}/exam_attempts` in the web's record shape with `mode: 'practice'`, `timed`, `source: 'mobile'`.
-  They are never written as `mode: 'timed'`: the web leaderboard only counts server-scored timed sittings.
-- Drill history, flash-card boxes and checklist ticks go to `users/{uid}/mobile/{examId}`; the newest review of each item wins on merge.
-- On sign-in the app reads the account's mock history, including mocks sat on the web.
+Everything is saved on the device with SharedPreferences: drill results, how each question went
+(unseen questions come first in a drill, then ones answered wrong), and each flash card's Leitner box.
+There is no account, so nothing syncs between devices or with the web app.

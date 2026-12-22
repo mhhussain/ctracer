@@ -12,8 +12,7 @@ export const isMobileAppLive = (app = MOBILE_APP) => Boolean(app.appStoreUrl || 
 
 // What the app adds over the free web app.
 export const MOBILE_APP_FEATURES = [
-  { title: 'Study offline', desc: 'Every exam, its study material and all mock papers are on your phone, no connection needed.' },
+  { title: 'Study offline', desc: 'Every certification and its domain reading material on your phone. No account and no connection needed.' },
+  { title: 'Practice drills', desc: 'Pick 10, 20 or 40 questions from the full bank, with the answer and explanation after each one.' },
   { title: 'Flash cards', desc: 'Glossary terms, decision rules and exam traps, with spaced repetition that brings back what you miss.' },
-  { title: 'Practice drills', desc: 'Short sets by domain with the answer and explanation after each question, plus a drill of the ones you got wrong.' },
-  { title: 'Timed mocks', desc: 'The same papers and 1000-point scoring as here. Sign in and your phone mocks show in your web history.' },
 ]

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../data/exam_repository.dart';
@@ -91,90 +89,6 @@ class Bullets extends StatelessWidget {
   );
 }
 
-/// Scaled score ring with the pass mark.
-class ScoreRing extends StatelessWidget {
-  const ScoreRing({super.key, required this.scaled, required this.max, required this.pass, this.size = 132});
-  final int scaled;
-  final int max;
-  final int pass;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final ok = scaled >= pass;
-    final color = ok ? const Color(0xFF34D399) : const Color(0xFFF87171);
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _RingPainter(scaled / max, pass / max, color, Theme.of(context).colorScheme.outlineVariant),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('$scaled', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
-              Text(
-                ok ? 'Pass' : 'Below $pass',
-                style: TextStyle(color: color, fontWeight: FontWeight.w600),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RingPainter extends CustomPainter {
-  _RingPainter(this.value, this.passMark, this.color, this.track);
-  final double value;
-  final double passMark;
-  final Color color;
-  final Color track;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final stroke = size.width * 0.08;
-    final r = rect.deflate(stroke / 2);
-    canvas.drawArc(
-      r,
-      0,
-      math.pi * 2,
-      false,
-      Paint()
-        ..color = track.withValues(alpha: 0.4)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke,
-    );
-    canvas.drawArc(
-      r,
-      -math.pi / 2,
-      math.pi * 2 * value.clamp(0, 1),
-      false,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = stroke,
-    );
-    final a = -math.pi / 2 + math.pi * 2 * passMark;
-    final c = size.center(Offset.zero);
-    final inner = r.width / 2 - stroke;
-    final outer = r.width / 2 + stroke;
-    canvas.drawLine(
-      c + Offset(math.cos(a) * inner, math.sin(a) * inner),
-      c + Offset(math.cos(a) * outer, math.sin(a) * outer),
-      Paint()
-        ..color = Colors.white70
-        ..strokeWidth = 2,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) => old.value != value || old.color != color;
-}
-
 /// One bar per domain: share answered correctly.
 class DomainBars extends StatelessWidget {
   const DomainBars({super.key, required this.bundle, required this.perDomain});
@@ -241,13 +155,4 @@ String formatDate(int ms) {
   final d = DateTime.fromMillisecondsSinceEpoch(ms);
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   return '${months[d.month - 1]} ${d.day}, ${d.year}';
-}
-
-String formatClock(int ms) {
-  final total = (ms / 1000).ceil();
-  final h = total ~/ 3600;
-  final m = (total % 3600) ~/ 60;
-  final s = total % 60;
-  String two(int n) => n.toString().padLeft(2, '0');
-  return h > 0 ? '$h:${two(m)}:${two(s)}' : '${two(m)}:${two(s)}';
 }

@@ -1,21 +1,13 @@
 # ctracer mobile
 
-Flutter companion app for ctracer: study material, practice drills, timed mock exams and flash
-cards for the Claude certification exams, offline. See `CLAUDE.md` for how it is built.
+Flutter companion app for ctracer, sold as a paid download: study material, practice drills
+and flash cards for the Claude certification exams. Everything ships inside the app, so there
+is no backend, no sign-in and no connection needed. See `CLAUDE.md` for how it is built.
 
 ## Run it
 
 1. Install Flutter (CI uses 3.50.4 stable).
-2. `cp config/example.json config/dev.json` and fill in what you have (all optional).
-3. `flutter pub get && flutter run --dart-define-from-file=config/dev.json`
+2. `flutter pub get && flutter run`
 
-## Settings
-
-| Key | What it is | Where it comes from |
-|---|---|---|
-| `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_STORAGE_BUCKET` | Same Firebase project as the web app | `firebase apps:sdkconfig` |
-| `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_APP_ID` | The Android and iOS apps registered in Firebase | Firebase console, or `flutterfire configure` |
-| `IOS_BUNDLE_ID` | iOS bundle id | Xcode project |
-
-CI reads them from GitHub Actions secrets (the web app's `VITE_FIREBASE_*` secrets are reused;
-`FIREBASE_MOBILE_API_KEY` overrides the API key if the mobile apps use their own).
+New or changed questions reach users with an app release: edit the content in `data/exams/`
+or `web/src/data/exams/`, run `node data/exams/export.mjs` from the repo root, and ship a build.

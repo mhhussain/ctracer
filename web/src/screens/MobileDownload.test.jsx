@@ -24,7 +24,7 @@ describe('MobileDownload', () => {
     wrap(<MobileDownload app={LIVE} />)
     expect(screen.getByText('Get it on the App Store').closest('a')).toHaveAttribute('href', LIVE.appStoreUrl)
     expect(screen.getByText('Get it on Google Play').closest('a')).toHaveAttribute('href', LIVE.playStoreUrl)
-    expect(screen.getByText(/one-time purchase in the store \(\$4\.99\)/)).toBeInTheDocument()
+    expect(screen.getByText(/\(\$4\.99\)/)).toBeInTheDocument()
   })
 })
 

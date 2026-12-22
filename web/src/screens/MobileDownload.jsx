@@ -1,5 +1,4 @@
 import Card from '../components/Card'
-import Pill from '../components/Pill'
 import { StoreButtons } from '../components/MobileAppPlug'
 import { MOBILE_APP, MOBILE_APP_FEATURES } from '../lib/mobileApp'
 
@@ -11,9 +10,10 @@ export default function MobileDownload({ app = MOBILE_APP }) {
         <div className="hero-eyebrow">ctracer for iOS and Android</div>
         <h2 className="hero-title">Study anywhere, even offline</h2>
         <p className="app-lead">
-          The app carries every certification in ctracer: the study material, all mock papers, flash cards and
-          practice drills. It is a one-time purchase in the store{app.price ? ` (${app.price})` : ''}, with no
-          subscription and nothing to unlock inside. This website stays free.
+          The app carries every certification in ctracer: the domain reading material, practice drills from the
+          full question bank, and flash cards. It is a one-time purchase in the store
+          {app.price ? ` (${app.price})` : ''}, with no subscription, no account and nothing to unlock inside.
+          This website stays free.
         </p>
         <StoreButtons app={app} />
       </Card>
@@ -27,17 +27,6 @@ export default function MobileDownload({ app = MOBILE_APP }) {
         ))}
       </div>
 
-      <Card className="app-sync">
-        <div className="card-head">
-          <h3>Same account, same history</h3>
-          <Pill tone="neutral" dim>optional</Pill>
-        </div>
-        <p className="muted-sm">
-          Sign in on the app with the email and password you use here. Mocks you sit on your phone show in your
-          practice history on the web, and your web mocks show on the phone. Phone scores never go on the
-          leaderboard, which only counts timed mocks sat here.
-        </p>
-      </Card>
     </div>
   )
 }

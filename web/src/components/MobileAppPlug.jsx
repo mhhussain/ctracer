@@ -32,7 +32,7 @@ export default function MobileAppPlug({ app = MOBILE_APP }) {
         {app.price ? <Pill tone="accent">{app.price}</Pill> : <Pill tone="neutral" dim>iOS · Android</Pill>}
       </div>
       <p className="app-lead">
-        The ctracer app has every exam offline, plus flash cards and quick practice drills for the minutes in between.
+        The ctracer app has every exam's study material offline, plus practice drills and flash cards for the minutes in between.
       </p>
       <div className="app-feature-row">
         {MOBILE_APP_FEATURES.map((f) => (
