@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 /// gitignored `config/dev.json` (see mobile/README.md).
 ///
 /// Every value is optional. Without the Firebase values the app runs local-only
-/// (no sign-in, no sync); without a RevenueCat key the unlock can't be bought.
+/// (no sign-in, no sync).
 class Env {
   static const firebaseApiKey = String.fromEnvironment('FIREBASE_API_KEY');
   static const firebaseProjectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
@@ -16,9 +16,6 @@ class Env {
   static const firebaseAndroidAppId = String.fromEnvironment('FIREBASE_ANDROID_APP_ID');
   static const firebaseIosAppId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
   static const iosBundleId = String.fromEnvironment('IOS_BUNDLE_ID');
-
-  static const revenueCatAppleKey = String.fromEnvironment('REVENUECAT_APPLE_KEY');
-  static const revenueCatGoogleKey = String.fromEnvironment('REVENUECAT_GOOGLE_KEY');
 
   /// Web app address, shown on the profile screen.
   static const webAppUrl = String.fromEnvironment('WEB_APP_URL', defaultValue: 'https://iammoo-ctracer.web.app');
@@ -39,6 +36,4 @@ class Env {
       iosBundleId: _isIos && iosBundleId.isNotEmpty ? iosBundleId : null,
     );
   }
-
-  static String get revenueCatKey => _isIos ? revenueCatAppleKey : (_isAndroid ? revenueCatGoogleKey : '');
 }

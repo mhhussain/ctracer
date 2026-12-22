@@ -849,6 +849,19 @@ code, kbd {
 .dash-mocks .primary-btn { align-self: flex-start; }
 
 .dash-study { grid-column: 1 / -1; }
+
+/* Mobile app plug (Dashboard) and page (/mobile) */
+.dash-app { grid-column: 1 / -1; }
+.app-lead { color: var(--text-2); margin: 4px 0 14px; max-width: 70ch; line-height: 1.5; }
+.app-feature-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.app-chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--surface-3); color: var(--text-2); }
+.app-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.app-stores { display: flex; flex-wrap: wrap; gap: 10px; }
+.app-stores .primary-btn { text-decoration: none; }
+.app-soon { margin: 0; }
+.app-feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 14px 0; }
+.app-feature h3 { margin: 0 0 6px; font-size: 15px; }
+.app-feature p { margin: 0; color: var(--text-2); font-size: 13px; line-height: 1.5; }
 .dash-study-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));

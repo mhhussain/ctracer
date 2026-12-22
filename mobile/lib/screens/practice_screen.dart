@@ -3,12 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../engine/drills.dart';
 import '../models/exam.dart';
-import '../state/account_state.dart';
 import '../state/exam_state.dart';
 import '../state/progress_state.dart';
 import '../widgets/common.dart';
 import '../widgets/exam_switcher.dart';
-import 'paywall_screen.dart';
 import 'question_runner_screen.dart';
 
 /// Starts a drill for the current exam and opens it.
@@ -19,11 +17,9 @@ void startQuickDrill(
   bool missedOnly = false,
 }) {
   final bundle = context.read<ExamState>().bundle!;
-  final access = context.read<AccountState>().access;
   final progress = context.read<ProgressState>();
   final qs = pickDrill(
     bundle: bundle,
-    allowPaper: access.drillFromPaper,
     domains: domains,
     count: count,
     stats: progress.exam(bundle.examId).questions,
@@ -51,16 +47,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
   Widget build(BuildContext context) {
     final exams = context.watch<ExamState>();
     final bundle = exams.bundle!;
-    final account = context.watch<AccountState>();
     final progress = context.watch<ProgressState>();
-    final access = account.access;
     final best = progress.bestByPaper(bundle.examId);
     final active = progress.activeMock;
     final missed = progress.missedCount(bundle.examId);
-    final pool = [
-      for (var i = 0; i < bundle.papers.length; i++)
-        if (access.drillFromPaper(i)) ...bundle.papers[i].questions,
-    ].where((q) => _domains.isEmpty || _domains.contains(q.domain)).length;
+    final pool = bundle.allQuestions.where((e) => _domains.isEmpty || _domains.contains(e.question.domain)).length;
 
     return Scaffold(
       appBar: AppBar(title: const ExamSwitcher(suffix: 'Practice')),
@@ -135,7 +126,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '$pool questions to draw from${access.unlocked ? '' : ' in the free mock'}.',
+                  '$pool questions to draw from.',
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ],
@@ -146,10 +137,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
               leading: const Icon(Icons.replay),
               title: const Text('Drill the questions you missed'),
               subtitle: Text('$missed questions answered wrong last time'),
-              trailing: access.missedDrill ? const Icon(Icons.chevron_right) : const LockBadge(),
-              onTap: () => access.missedDrill
-                  ? startQuickDrill(context, count: 20, domains: {..._domains}, missedOnly: true)
-                  : Navigator.of(context).push(PaywallScreen.route()),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => startQuickDrill(context, count: 20, domains: {..._domains}, missedOnly: true),
             ),
           SectionTitle(
             'Mock exams',
@@ -163,7 +152,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
               paper: bundle.papers[i],
               best: best[bundle.papers[i].id],
               pass: bundle.blueprint.pass,
-              locked: !access.paper(i),
               onStart: (timed) => _startMock(context, bundle.papers[i], timed),
             ),
         ],
@@ -198,17 +186,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
 }
 
 class _PaperTile extends StatelessWidget {
-  const _PaperTile({
-    required this.paper,
-    required this.best,
-    required this.pass,
-    required this.locked,
-    required this.onStart,
-  });
+  const _PaperTile({required this.paper, required this.best, required this.pass, required this.onStart});
   final Paper paper;
   final int? best;
   final int pass;
-  final bool locked;
   final void Function(bool timed) onStart;
 
   @override
@@ -231,7 +212,6 @@ class _PaperTile extends StatelessWidget {
                       color: best! >= pass ? const Color(0xFF34D399) : const Color(0xFFF5A524),
                     ),
                   ),
-                if (locked) const LockBadge(),
               ],
             ),
             if (paper.blurb.isNotEmpty) ...[
@@ -239,24 +219,17 @@ class _PaperTile extends StatelessWidget {
               Text(paper.blurb, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ],
             const SizedBox(height: 10),
-            if (locked)
-              OutlinedButton.icon(
-                icon: const Icon(Icons.lock_open),
-                label: const Text('Unlock'),
-                onPressed: () => Navigator.of(context).push(PaywallScreen.route()),
-              )
-            else
-              Row(
-                children: [
-                  FilledButton.icon(
-                    icon: const Icon(Icons.timer_outlined),
-                    label: const Text('Timed'),
-                    onPressed: () => onStart(true),
-                  ),
-                  const SizedBox(width: 10),
-                  OutlinedButton(onPressed: () => onStart(false), child: const Text('Untimed')),
-                ],
-              ),
+            Row(
+              children: [
+                FilledButton.icon(
+                  icon: const Icon(Icons.timer_outlined),
+                  label: const Text('Timed'),
+                  onPressed: () => onStart(true),
+                ),
+                const SizedBox(width: 10),
+                OutlinedButton(onPressed: () => onStart(false), child: const Text('Untimed')),
+              ],
+            ),
           ],
         ),
       ),

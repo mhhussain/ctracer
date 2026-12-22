@@ -8,7 +8,6 @@ import '../models/exam.dart';
 /// ones answered wrong last time, then the rest; ties are shuffled.
 List<Question> pickDrill({
   required ExamBundle bundle,
-  required bool Function(int paperIndex) allowPaper,
   required Set<String> domains,
   required int count,
   required Map<String, QuestionStat> stats,
@@ -18,7 +17,6 @@ List<Question> pickDrill({
   final rnd = random ?? Random();
   final pool = <Question>[];
   for (var i = 0; i < bundle.papers.length; i++) {
-    if (!allowPaper(i)) continue;
     for (final q in bundle.papers[i].questions) {
       if (domains.isNotEmpty && !domains.contains(q.domain)) continue;
       final s = stats[q.qid];

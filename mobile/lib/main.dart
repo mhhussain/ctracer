@@ -6,7 +6,6 @@ import 'config/env.dart';
 import 'data/exam_repository.dart';
 import 'services/auth_service.dart';
 import 'services/local_store.dart';
-import 'services/purchase_service.dart';
 import 'services/sync_service.dart';
 
 Future<void> main() async {
@@ -26,9 +25,5 @@ Future<void> main() async {
     }
   }
 
-  final purchases = Env.revenueCatKey.isEmpty
-      ? UnavailablePurchaseService()
-      : RevenueCatPurchaseService(Env.revenueCatKey);
-
-  runApp(CtracerApp(store: store, repository: ExamRepository(), auth: auth, sync: sync, purchases: purchases));
+  runApp(CtracerApp(store: store, repository: ExamRepository(), auth: auth, sync: sync));
 }

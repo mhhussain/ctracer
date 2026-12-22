@@ -37,27 +37,24 @@ Future<void> tapOption(WidgetTester tester, String letter) async {
   await tester.pump();
 }
 
-Future<FakePurchases> pumpApp(WidgetTester tester, {bool owned = false}) async {
+Future<void> pumpApp(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues({});
   final store = await LocalStore.open();
-  final purchases = FakePurchases()..owned = owned;
   await tester.pumpWidget(
     CtracerApp(
       store: store,
       repository: ExamRepository(bundle: DiskBundle()),
       auth: FakeAuth(),
       sync: FakeSync(),
-      purchases: purchases,
     ),
   );
   for (var i = 0; i < 50 && find.byType(NavigationBar).evaluate().isEmpty; i++) {
     await tester.pump(const Duration(milliseconds: 20));
   }
   await tester.pumpAndSettle();
-  return purchases;
 }
 
 void main() {
@@ -65,7 +62,7 @@ void main() {
     await pumpApp(tester);
     expect(find.text('CCAR-F'), findsOneWidget);
     expect(find.text('Quick drill'), findsOneWidget);
-    expect(find.text('Unlock every mock and flash card'), findsOneWidget);
+    expect(find.text('Unlock every mock and flash card'), findsNothing, reason: 'a paid download has no unlock');
   });
 
   testWidgets('the study material opens down to a task statement', (tester) async {
@@ -100,21 +97,17 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Next'), findsOneWidget);
   });
 
-  testWidgets('locked mock papers lead to the unlock, and buying opens them', (tester) async {
+  testWidgets('every mock paper can be started, with nothing locked', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Practice'));
     await tester.pumpAndSettle();
-    await scrollPracticeTo(tester, find.widgetWithText(OutlinedButton, 'Unlock'));
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Unlock').first);
-    await tester.pumpAndSettle();
-    expect(find.text(r'Unlock for $4.99'), findsOneWidget);
-    await tester.tap(find.text(r'Unlock for $4.99'));
-    await tester.pumpAndSettle();
+    await scrollPracticeTo(tester, find.text('Mock exam 5'));
+    expect(find.byIcon(Icons.lock_outline), findsNothing);
     expect(find.widgetWithText(OutlinedButton, 'Unlock'), findsNothing);
   });
 
   testWidgets('a timed mock can be started, answered and submitted', (tester) async {
-    await pumpApp(tester, owned: true);
+    await pumpApp(tester);
     await tester.tap(find.text('Practice'));
     await tester.pumpAndSettle();
     await scrollPracticeTo(tester, find.widgetWithText(FilledButton, 'Timed'));

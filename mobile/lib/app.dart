@@ -9,7 +9,6 @@ import 'screens/practice_screen.dart';
 import 'screens/profile_screen.dart';
 import 'services/auth_service.dart';
 import 'services/local_store.dart';
-import 'services/purchase_service.dart';
 import 'services/sync_service.dart';
 import 'state/account_state.dart';
 import 'state/exam_state.dart';
@@ -17,19 +16,11 @@ import 'state/progress_state.dart';
 import 'theme.dart';
 
 class CtracerApp extends StatefulWidget {
-  const CtracerApp({
-    super.key,
-    required this.store,
-    required this.repository,
-    required this.auth,
-    required this.sync,
-    required this.purchases,
-  });
+  const CtracerApp({super.key, required this.store, required this.repository, required this.auth, required this.sync});
   final LocalStore store;
   final ExamRepository repository;
   final AuthService auth;
   final SyncService sync;
-  final PurchaseService purchases;
 
   @override
   State<CtracerApp> createState() => _CtracerAppState();
@@ -37,7 +28,7 @@ class CtracerApp extends StatefulWidget {
 
 class _CtracerAppState extends State<CtracerApp> {
   late final exams = ExamState(widget.repository, widget.store);
-  late final account = AccountState(auth: widget.auth, purchases: widget.purchases, store: widget.store);
+  late final account = AccountState(auth: widget.auth);
   late final progress = ProgressState(widget.store, widget.sync)..init();
   final _bundles = <String, ExamBundle>{};
 
@@ -46,7 +37,7 @@ class _CtracerAppState extends State<CtracerApp> {
     super.initState();
     exams.init().then((_) async {
       _bundles.addAll(await exams.loadAll());
-      await account.init();
+      account.init();
       _onAccount();
       account.addListener(_onAccount);
     });

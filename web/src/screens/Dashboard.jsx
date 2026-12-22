@@ -7,6 +7,7 @@ import ProgressBar from '../components/ProgressBar'
 import DomainTag from '../components/DomainTag'
 import StatTile from '../components/StatTile'
 import Pill from '../components/Pill'
+import MobileAppPlug from '../components/MobileAppPlug'
 
 const SCALE_MAX = 1000
 
@@ -199,6 +200,8 @@ export default function Dashboard() {
             ))}
           </div>
         </Card>
+
+        <MobileAppPlug />
 
       </div>
     </div>

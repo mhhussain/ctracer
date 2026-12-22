@@ -2,7 +2,8 @@
 
 A paid companion to the web app: the same study material, practice drills, timed mock exams
 and flash cards, for every exam in `data/exams/registry.mjs`, working offline.
-Free download with a one-time in-app unlock (see "Paid features").
+Sold as a paid download on the App Store and Google Play: there is no in-app purchase,
+and everything in the app is open once installed. The web app stays free and links to the stores.
 
 ## Commands
 
@@ -15,8 +16,7 @@ flutter run --dart-define-from-file=config/dev.json
 ```
 
 `config/dev.json` is gitignored; copy `config/example.json` and fill it in. Every value is
-optional: without Firebase values the app is local-only, without a RevenueCat key nothing
-can be bought (debug builds have a developer unlock on the Profile screen).
+optional: without Firebase values the app is local-only (no sign-in or sync).
 
 ## Content: one source for web and mobile
 
@@ -37,17 +37,17 @@ Scoring is a Dart port of `data/exams/engine.mjs` (`lib/engine/scoring.dart`).
 
 ```
 lib/
-├── config/     env.dart (dart-define settings), access.dart (free vs paid: the only place that decides)
+├── config/     env.dart (dart-define settings)
 ├── models/     exam.dart, learn.dart, attempt.dart — parsed from assets/exams/*.json
 ├── data/       exam_repository.dart — loads and caches ExamBundles
 ├── engine/     scoring.dart, drills.dart, flashcards.dart — pure logic, unit tested
-├── services/   local_store, auth (Firebase), sync (Firestore), purchases (RevenueCat); each has a no-op version
-├── state/      ChangeNotifiers: ExamState (current exam), AccountState (user, unlock), ProgressState
-├── screens/    one file per area: home, learn, practice, question_runner, results, flashcards, paywall, profile
+├── services/   local_store, auth (Firebase), sync (Firestore); each has a no-op version
+├── state/      ChangeNotifiers: ExamState (current exam), AccountState (signed-in user), ProgressState
+├── screens/    one file per area: home, learn, practice, question_runner, results, flashcards, profile
 └── widgets/    shared UI
 ```
 
-Screens read state through Provider and never call SharedPreferences, Firestore or RevenueCat directly.
+Screens read state through Provider and never call SharedPreferences or Firestore directly.
 Import `package:material_ui/material_ui.dart`, not `package:flutter/material.dart` (deprecated since Flutter 3.47).
 
 ## Storage and sync
@@ -58,9 +58,3 @@ Import `package:material_ui/material_ui.dart`, not `package:flutter/material.dar
   They are never written as `mode: 'timed'`: the web leaderboard only counts server-scored timed sittings.
 - Drill history, flash-card boxes and checklist ticks go to `users/{uid}/mobile/{examId}`; the newest review of each item wins on merge.
 - On sign-in the app reads the account's mock history, including mocks sat on the web.
-
-## Paid features
-
-`lib/config/access.dart` decides what is free: all Learn material, mock paper 1 of each exam (and drills
-drawn from it), and the first 8 cards of each flash-card deck. The unlock (RevenueCat entitlement `pro`,
-a non-consumable product in both stores) opens everything for every exam.

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:ctracer_mobile/data/exam_repository.dart';
 import 'package:ctracer_mobile/models/attempt.dart';
 import 'package:ctracer_mobile/services/auth_service.dart';
-import 'package:ctracer_mobile/services/purchase_service.dart';
 import 'package:ctracer_mobile/services/sync_service.dart';
 
 class FakeAuth implements AuthService {
@@ -47,30 +46,4 @@ class FakeSync implements SyncService {
   Future<void> pushState(String uid, String examId, Map<String, dynamic> state) async => states[examId] = state;
   @override
   Future<Map<String, dynamic>?> fetchState(String uid, String examId) async => states[examId];
-}
-
-class FakePurchases implements PurchaseService {
-  bool owned = false;
-  final _ctrl = StreamController<bool>.broadcast();
-  @override
-  bool get available => true;
-  @override
-  Future<void> init({String? userId}) async {}
-  @override
-  Future<void> identify(String? userId) async {}
-  @override
-  Future<bool> isUnlocked() async => owned;
-  @override
-  Future<String?> priceLabel() async => r'$4.99';
-  @override
-  Future<PurchaseOutcome> buyUnlock() async {
-    owned = true;
-    _ctrl.add(true);
-    return PurchaseOutcome.unlocked;
-  }
-
-  @override
-  Future<bool> restore() async => owned;
-  @override
-  Stream<bool> get changes => _ctrl.stream;
 }

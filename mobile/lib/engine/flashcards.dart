@@ -1,6 +1,5 @@
 // Flash cards are built from the Learn module, so they always match the study material:
 // glossary terms, decision rules ("when ... then ...") and exam traps ("trap ... instead ...").
-import '../config/access.dart';
 import '../models/learn.dart';
 
 enum DeckKind { glossary, rules, traps }
@@ -73,13 +72,6 @@ List<Flashcard> buildCards(String examId, LearnContent c) {
     }
   });
   return cards;
-}
-
-/// The cards the user can study: all of them with the unlock, otherwise the first few of each deck.
-List<Flashcard> allowedCards(List<Flashcard> all, {required bool unlocked}) {
-  if (unlocked) return all;
-  final seen = <DeckKind, int>{};
-  return all.where((c) => (seen[c.kind] = (seen[c.kind] ?? 0) + 1) <= Access.freeCardsPerDeck).toList();
 }
 
 // Ids come from the card text, so they stay stable when cards are added or reordered.

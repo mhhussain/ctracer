@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -8,7 +7,6 @@ import '../state/account_state.dart';
 import '../state/exam_state.dart';
 import '../state/progress_state.dart';
 import '../widgets/common.dart';
-import 'paywall_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -53,36 +51,6 @@ class ProfileScreen extends StatelessWidget {
               onTap: () => account.auth.signOut(),
             ),
           ],
-          const SectionTitle('Unlock'),
-          if (account.unlocked)
-            ListTile(
-              leading: const Icon(Icons.workspace_premium, color: Color(0xFF34D399)),
-              title: const Text('Everything is unlocked'),
-              subtitle: account.devUnlock ? const Text('Developer unlock (debug build)') : null,
-            )
-          else
-            ListTile(
-              leading: const Icon(Icons.workspace_premium_outlined),
-              title: const Text('Unlock every mock and flash card'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(PaywallScreen.route()),
-            ),
-          if (account.purchases.available)
-            ListTile(
-              leading: const Icon(Icons.restore),
-              title: const Text('Restore purchase'),
-              onTap: () async {
-                final messenger = ScaffoldMessenger.of(context);
-                try {
-                  final owned = await account.restore();
-                  messenger.showSnackBar(
-                    SnackBar(content: Text(owned ? 'Your purchase is restored.' : 'No earlier purchase was found.')),
-                  );
-                } catch (_) {
-                  messenger.showSnackBar(const SnackBar(content: Text('Restoring did not work. Try again later.')));
-                }
-              },
-            ),
           const SectionTitle('About'),
           const ListTile(
             leading: Icon(Icons.info_outline),
@@ -117,14 +85,6 @@ class ProfileScreen extends StatelessWidget {
               }
             },
           ),
-          if (kDebugMode)
-            SwitchListTile(
-              secondary: const Icon(Icons.bug_report_outlined),
-              title: const Text('Developer unlock'),
-              subtitle: const Text('Debug builds only'),
-              value: account.devUnlock,
-              onChanged: account.setDevUnlock,
-            ),
         ],
       ),
     );

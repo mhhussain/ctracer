@@ -5,7 +5,5 @@
   "FIREBASE_STORAGE_BUCKET": "",
   "FIREBASE_ANDROID_APP_ID": "",
   "FIREBASE_IOS_APP_ID": "",
-  "IOS_BUNDLE_ID": "com.ctracer.ctracerMobile",
-  "REVENUECAT_APPLE_KEY": "",
-  "REVENUECAT_GOOGLE_KEY": ""
+  "IOS_BUNDLE_ID": "com.ctracer.ctracerMobile"
 }

@@ -15,7 +15,7 @@ ctracer is a monorepo for two apps that help users prepare for the Claude Certif
 | App | Tech | Access | Deployment |
 |---|---|---|---|
 | Web | Vite + React | Free, public | Firebase Hosting |
-| Mobile | Flutter | Free download + one-time in-app unlock | App Store + Play Store |
+| Mobile | Flutter | Paid download (no in-app purchase) | App Store + Play Store |
 
 ## Tech Stack
 

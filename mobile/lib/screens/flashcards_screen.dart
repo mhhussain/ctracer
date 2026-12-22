@@ -3,12 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../data/exam_repository.dart';
 import '../engine/flashcards.dart';
-import '../state/account_state.dart';
 import '../state/exam_state.dart';
 import '../state/progress_state.dart';
 import '../widgets/common.dart';
 import '../widgets/exam_switcher.dart';
-import 'paywall_screen.dart';
 
 class FlashcardsScreen extends StatefulWidget {
   const FlashcardsScreen({super.key});
@@ -24,11 +22,10 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
   @override
   Widget build(BuildContext context) {
     final bundle = context.watch<ExamState>().bundle!;
-    final access = context.watch<AccountState>().access;
     final progress = context.watch<ProgressState>();
     final states = progress.exam(bundle.examId).cards;
     final all = buildCards(bundle.examId, bundle.content);
-    final allowed = allowedCards(all, unlocked: access.unlocked);
+    final allowed = all;
     final chosen = allowed
         .where((c) => _kinds.contains(c.kind) && (_domains.isEmpty || _domains.contains(c.domain)))
         .toList();
@@ -92,18 +89,6 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
               ],
             ),
           ),
-          if (!access.unlocked && all.length > allowed.length)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
-              child: Card(
-                child: ListTile(
-                  leading: const Icon(Icons.lock_outline),
-                  title: Text('${all.length - allowed.length} more cards with the unlock'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(PaywallScreen.route()),
-                ),
-              ),
-            ),
         ],
       ),
     );

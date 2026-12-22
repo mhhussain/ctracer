@@ -3,12 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../engine/flashcards.dart';
 import '../models/attempt.dart';
-import '../state/account_state.dart';
 import '../state/exam_state.dart';
 import '../state/progress_state.dart';
 import '../widgets/common.dart';
 import '../widgets/exam_switcher.dart';
-import 'paywall_screen.dart';
 import 'practice_screen.dart';
 import 'question_runner_screen.dart';
 import 'results_screen.dart';
@@ -21,11 +19,10 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final bundle = context.watch<ExamState>().bundle!;
     final progress = context.watch<ProgressState>();
-    final account = context.watch<AccountState>();
     final b = bundle.blueprint;
     final mocks = progress.mocksFor(b.examId);
     final best = mocks.map((a) => a.score?.scaled ?? 0).fold<int>(0, (m, s) => s > m ? s : m);
-    final cards = allowedCards(buildCards(b.examId, bundle.content), unlocked: account.unlocked);
+    final cards = buildCards(b.examId, bundle.content);
     final due = dueCount(cards, progress.exam(b.examId).cards, DateTime.now());
     final missed = progress.missedCount(b.examId);
     final active = progress.activeMock?.examId == b.examId ? progress.activeMock : null;
@@ -95,23 +92,7 @@ class HomeScreen extends StatelessWidget {
               icon: Icons.replay,
               title: 'Missed questions',
               subtitle: '$missed to try again',
-              locked: !account.access.missedDrill,
-              onTap: () => account.access.missedDrill
-                  ? startQuickDrill(context, count: 20, missedOnly: true)
-                  : Navigator.of(context).push(PaywallScreen.route()),
-            ),
-          if (!account.unlocked)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Card(
-                child: ListTile(
-                  leading: const Icon(Icons.workspace_premium_outlined),
-                  title: const Text('Unlock every mock and flash card'),
-                  subtitle: const Text('One purchase, all certifications'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(PaywallScreen.route()),
-                ),
-              ),
+              onTap: () => startQuickDrill(context, count: 20, missedOnly: true),
             ),
           const SectionTitle('Recent results'),
           if (progress.attempts.where((a) => a.examId == b.examId).isEmpty)
@@ -170,18 +151,11 @@ class _Stat extends StatelessWidget {
 }
 
 class _Action extends StatelessWidget {
-  const _Action({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.locked = false,
-  });
+  const _Action({required this.icon, required this.title, required this.subtitle, required this.onTap});
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
-  final bool locked;
 
   @override
   Widget build(BuildContext context) => ListTile(
@@ -191,7 +165,7 @@ class _Action extends StatelessWidget {
     ),
     title: Text(title),
     subtitle: Text(subtitle),
-    trailing: locked ? const LockBadge() : const Icon(Icons.chevron_right),
+    trailing: const Icon(Icons.chevron_right),
     onTap: onTap,
   );
 }
