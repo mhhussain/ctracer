@@ -16,7 +16,6 @@ bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist"
 
 udid=$(xcrun simctl create "shots-$name" "$model" "$runtime")
 trap 'xcrun simctl delete "$udid"' EXIT
-set -x
 xcrun simctl bootstatus "$udid" -b
 xcrun simctl ui "$udid" appearance dark
 xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \

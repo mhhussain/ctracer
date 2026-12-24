@@ -96,6 +96,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }} # the branch as it is now, so the push is not refused
       - uses: actions/download-artifact@v4
         with:
           pattern: raw-*
