@@ -1,8 +1,8 @@
 // Opens the real app on one screen with sample progress, so a simulator can take a store
 // screenshot of it. It is a separate entry point: nothing here is part of a release build.
 //
-// The screen comes from the launch route (Android) or a file called "shot" in the app's temporary
-// folder (iOS simulator, where Dart cannot read environment variables). Once the screen is up the
+// The screen's name comes from a file the capture script writes: "shot" in the app's temporary folder
+// on the iOS simulator, /data/local/tmp/ctracer-shot on the Android emulator. Once the screen is up the
 // app says so in the log and in a file called "ready". See store/shots/ios.sh, store/shots/android.sh and .github/workflows/store-screenshots.yml.
 import 'dart:io';
 
@@ -24,10 +24,9 @@ import 'package:material_ui/material_ui.dart';
 const _exam = 'ccar-f';
 
 Future<void> main() async {
-  final binding = WidgetsFlutterBinding.ensureInitialized();
-  final route = binding.platformDispatcher.defaultRouteName.replaceAll('/', '');
-  final shotFile = File('${Directory.systemTemp.path}/shot');
-  final shot = route.isNotEmpty ? route : (shotFile.existsSync() ? shotFile.readAsStringSync().trim() : 'none');
+  WidgetsFlutterBinding.ensureInitialized();
+  final shotFile = File(Platform.isAndroid ? '/data/local/tmp/ctracer-shot' : '${Directory.systemTemp.path}/shot');
+  final shot = shotFile.readAsStringSync().trim();
 
   final store = await LocalStore.open();
   await store.clearAll();
@@ -41,7 +40,7 @@ Future<void> main() async {
     await _open(shot, bundle, drills);
     // Let the page change and any ink animation finish.
     await Future<void>.delayed(const Duration(seconds: 2));
-    File('${Directory.systemTemp.path}/ready').writeAsStringSync(shot);
+    if (Platform.isIOS) File('${Directory.systemTemp.path}/ready').writeAsStringSync(shot);
     debugPrint('store shot ready: $shot');
   } catch (e) {
     debugPrint('store shot failed: $e');

@@ -30,7 +30,8 @@ capture() { # folder, size, density
   for s in "${shots[@]}"; do
     adb shell am force-stop "$package"
     adb logcat -c
-    adb shell am start -W -n "$package/$activity" --es route "/$s"
+    adb shell "echo $s > /data/local/tmp/ctracer-shot && chmod 644 /data/local/tmp/ctracer-shot"
+    adb shell am start -W -n "$package/$activity"
     wait_for "$s"
     demo enter
     demo clock -e hhmm 0941
