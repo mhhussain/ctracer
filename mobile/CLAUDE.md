@@ -1,82 +1,58 @@
-# mobile — Flutter
+# mobile — Flutter companion app
 
-The mobile app for ctracer. $1.99 one-time purchase on App Store and Play Store.
-Feature-equivalent to the web app, plus a flashcard/MC quiz mode.
+A paid companion to the web app with four tabs: Learn (each domain's reading material),
+Practice (drills, where you pick how many questions), Cards (flash cards) and Profile. It covers
+every exam in `data/exams/registry.mjs` and is fully offline: questions ship inside the app, there
+is no backend and no sign-in, and progress stays on the device.
 
-## Setup and Dev Commands
+Sold as a paid download on the App Store and Google Play: there is no in-app purchase,
+and everything in the app is open once installed. The web app stays free and links to the stores.
+A change to the question bank reaches users only with a new app release.
+
+## Commands
 
 ```bash
-flutter pub get          # install dependencies
-flutter run              # run on connected device or emulator
-flutter build apk        # build Android release APK
-flutter build ios        # build iOS release (requires Xcode)
-flutter build web        # build web output (for testing only)
+flutter pub get
+flutter analyze
+flutter test
+dart format lib test                      # CI fails on unformatted code (page width 120)
+flutter run
 ```
 
-## Architecture
 
-**No backend.** The app connects directly to Firebase Auth and Firestore via the FlutterFire SDK.
+## Content: one source for web and mobile
 
-Storage service (`lib/services/storage_service.dart`) abstracts local vs. Firestore reads/writes. All screens use this service — never call `SharedPreferences` or Firestore directly from a screen.
+The app never has its own copy of the questions or study material. `node data/exams/export.mjs`
+(repo root) writes `assets/exams/manifest.json` and `assets/exams/<examId>.json` from:
 
-## Directory Structure
+- `data/exams/<examId>/blueprint.mjs` and the papers in `data/exams/<examId>/papers/`
+- `web/src/data/exams/<examId>/content.js` (the Learn module)
+
+CI (`export.mjs --check`, in both the web and mobile workflows) fails when the assets are stale,
+so content changes reach both apps. Never edit `assets/exams/` by hand.
+
+Scoring is a Dart port of `data/exams/engine.mjs` (`lib/engine/scoring.dart`).
+`test/fixtures/scoring_golden.json` holds scores from the JS engine
+(`node mobile/tool/scoring_golden.mjs`); the Dart tests must match it.
+
+## Layout
 
 ```
 lib/
-├── screens/      # one file per screen (StatelessWidget or StatefulWidget)
-├── widgets/      # reusable UI widgets (mirrors web/src/components/)
-├── data/         # hardcoded static content (mirrors web/src/data/)
-├── hooks/        # state management providers (mirrors web/src/hooks/)
-└── services/     # Firebase init, storage service, auth helpers (mirrors web/src/lib/)
+├── models/     exam.dart, learn.dart, attempt.dart — parsed from assets/exams/*.json
+├── data/       exam_repository.dart — loads and caches ExamBundles
+├── engine/     scoring.dart (drill results by domain), drills.dart, flashcards.dart — pure logic, unit tested
+├── services/   local_store (SharedPreferences)
+├── state/      ChangeNotifiers: ExamState (current exam), ProgressState (drills, question history, cards)
+├── screens/    learn, practice, drill, results, flashcards, profile
+└── widgets/    shared UI
 ```
 
-## Naming Conventions
+Screens read state through Provider and never call SharedPreferences directly.
+Import `package:material_ui/material_ui.dart`, not `package:flutter/material.dart` (deprecated since Flutter 3.47).
 
-- Screen files: `snake_case_screen.dart` — class name: `PascalCaseScreen`
-- Widget files: `snake_case_widget.dart` — class name: `PascalCaseWidget`
-- Service files: `snake_case_service.dart` — class name: `PascalCaseService`
-- Data files: `snake_case.dart` — e.g. `domains.dart`, `courses.dart`
+## Storage
 
-## Screen vs. Widget
-
-- **Screen:** maps 1:1 to a route. Lives in `lib/screens/`. Uses `Scaffold`. Reads state via providers in `lib/hooks/`.
-- **Widget:** reusable UI element. Lives in `lib/widgets/`. Receives all data via constructor parameters.
-
-Screens do not call SharedPreferences or Firestore directly — they use providers which call the storage service.
-
-## Mirroring the Web App
-
-The screen list mirrors the web app exactly, plus one mobile-only screen:
-
-| Web screen | Mobile screen |
-|---|---|
-| Dashboard | DashboardScreen |
-| ExamBlueprint | ExamBlueprintScreen |
-| StudyPlan | StudyPlanScreen |
-| Courses | CoursesScreen |
-| Projects | ProjectsScreen |
-| DomainDeepDive | DomainDeepDiveScreen |
-| KeyConcepts | KeyConceptsScreen |
-| ExamDayChecklist | ExamDayScreen |
-| Profile | ProfileScreen |
-| *(web only)* MobileDownload | — |
-| — | FlashcardsScreen *(mobile only)* |
-
-## State Management
-
-Use **Provider** for state management. Each feature area (progress, auth) has its own `ChangeNotifier` in `lib/hooks/`.
-
-## Static Content
-
-Exam domains, courses, study plan, and quiz questions are defined in `lib/data/` as Dart objects. They are never stored in or fetched from Firestore.
-
-## FlutterFire Setup
-
-Firebase is initialized in `lib/main.dart` via `Firebase.initializeApp()`. Run `flutterfire configure` to generate the `firebase_options.dart` config file when connecting to the Firebase project.
-
-## Styling
-
-Match the web app's visual design:
-- Dark theme as default
-- Domain colors: D1 amber, D2 violet, D3 emerald, D4 sky, D5 pink
-- Refer to `docs/superpowers/specs/` for the Claude Design source files
+Everything is saved on the device with SharedPreferences: drill results, how each question went
+(unseen questions come first in a drill, then ones answered wrong), and each flash card's Leitner box.
+There is no account, so nothing syncs between devices or with the web app.

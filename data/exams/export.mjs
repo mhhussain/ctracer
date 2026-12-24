@@ -8,11 +8,15 @@
 //   functions/exams/registry.js               copy of data/exams/registry.mjs
 //   functions/exams/<examId>/blueprint.js     copy of each data/exams/<examId>/blueprint.mjs
 //   web/src/data/papers.generated.js          PAPERS_BY_EXAM: paper + scenario titles only (no questions)
+//   mobile/assets/exams/manifest.json         exam ids in display order (Flutter app)
+//   mobile/assets/exams/<examId>.json         blueprint + Learn module + practice papers with keys (Flutter app,
+//                                             which works offline; the web's practice mode serves the same keys)
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { sep } from 'node:path'
 import { EXAMS } from './registry.mjs'
 import { BANKS } from './banks.mjs'
-import { listPapers } from './engine.mjs'
+import { listPapers, practiceSet } from './engine.mjs'
+import { CONTENT_BY_EXAM } from '../../web/src/data/exams/index.js'
 
 const root = new URL('../../', import.meta.url)
 const here = new URL('./', import.meta.url)
@@ -36,16 +40,32 @@ export function buildOutputs() {
   out['web/src/data/papers.generated.js'] =
     HEADER + '// Public metadata only: no questions or answers.\n' +
     'export const PAPERS_BY_EXAM = ' + JSON.stringify(papersByExam, null, 2) + '\n'
+  // Flutter app: one file per exam so the app can load an exam on demand.
+  out['mobile/assets/exams/manifest.json'] = JSON.stringify({
+    generatedBy: 'data/exams/export.mjs',
+    exams: EXAMS.map((b) => ({ examId: b.examId, code: b.code, short: b.short, name: b.name })),
+  }, null, 2) + '\n'
+  for (const b of EXAMS) {
+    const content = CONTENT_BY_EXAM[b.examId]
+    if (!content) throw new Error(`no Learn content for ${b.examId}`)
+    out[`mobile/assets/exams/${b.examId}.json`] = JSON.stringify({
+      blueprint: b,
+      content,
+      papers: banks[b.examId].map((p) => practiceSet(banks[b.examId], p.paper.id)),
+    }) + '\n'
+  }
   return out
 }
 
-// Generated files under functions/exams/ that no longer have a source (e.g. a removed exam).
+// Generated files under functions/exams/ or mobile/assets/exams/ that no longer have a source (e.g. a removed exam).
 function strayFiles(outputs) {
-  const dir = new URL('functions/exams/', root)
-  if (!existsSync(dir)) return []
-  return readdirSync(dir, { recursive: true })
-    .map((rel) => `functions/exams/${String(rel).split(sep).join('/')}`)
-    .filter((rel) => statSync(new URL(rel, root)).isFile() && !(rel in outputs))
+  return ['functions/exams/', 'mobile/assets/exams/'].flatMap((base) => {
+    const dir = new URL(base, root)
+    if (!existsSync(dir)) return []
+    return readdirSync(dir, { recursive: true })
+      .map((rel) => `${base}${String(rel).split(sep).join('/')}`)
+      .filter((rel) => statSync(new URL(rel, root)).isFile() && !(rel in outputs))
+  })
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

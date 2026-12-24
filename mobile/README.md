@@ -1,16 +1,13 @@
-# ctracer_mobile
+# ctracer mobile
 
-A new Flutter project.
+Flutter companion app for ctracer, sold as a paid download: study material, practice drills
+and flash cards for the Claude certification exams. Everything ships inside the app, so there
+is no backend, no sign-in and no connection needed. See `CLAUDE.md` for how it is built.
 
-## Getting Started
+## Run it
 
-This project is a starting point for a Flutter application.
+1. Install Flutter (CI uses 3.50.4 stable).
+2. `flutter pub get && flutter run`
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+New or changed questions reach users with an app release: edit the content in `data/exams/`
+or `web/src/data/exams/`, run `node data/exams/export.mjs` from the repo root, and ship a build.

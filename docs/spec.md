@@ -15,7 +15,7 @@ ctracer is a monorepo for two apps that help users prepare for the Claude Certif
 | App | Tech | Access | Deployment |
 |---|---|---|---|
 | Web | Vite + React | Free, public | Firebase Hosting |
-| Mobile | Flutter | $1.99 one-time | App Store + Play Store |
+| Mobile | Flutter | Paid download (no in-app purchase, no backend, no sign-in) | App Store + Play Store |
 
 ## Tech Stack
 
@@ -47,18 +47,16 @@ Each app implements a storage service that switches transparently between local 
 
 | Screen | Web | Mobile |
 |---|---|---|
-| Dashboard | ✓ | ✓ |
-| Exam Blueprint | ✓ | ✓ |
-| Study Plan | — (removed) | ✓ |
-| Courses | — (removed) | ✓ |
-| Projects | — (removed) | ✓ |
-| Domain Deep Dive | ✓ | ✓ |
-| Key Concepts | ✓ | ✓ |
-| Practice Exam | ✓ | — |
-| Exam Day Checklist | ✓ | ✓ |
-| Profile | ✓ | ✓ |
+| Dashboard | ✓ | — |
+| Exam Blueprint | ✓ | — |
+| Study Plan, Courses, Projects | — (removed) | — (removed) |
+| Domain Deep Dive | ✓ | ✓ (Learn) |
+| Key Concepts | ✓ | — (glossary feeds the flash cards) |
+| Practice Exam (mocks) | ✓ | — (mobile has practice drills instead) |
+| Exam Day Checklist | ✓ | — |
+| Profile | ✓ | ✓ (no sign-in) |
 | Mobile Download | ✓ | — |
-| Flashcards / Quiz | — | ✓ |
+| Flashcards / Practice drills | — | ✓ |
 
 ## Firestore Data Model
 
@@ -73,7 +71,7 @@ users/{uid}/
     exam_day:  { [itemId: string]: boolean }
 ```
 
-The web app no longer has the Study Plan, Courses or Projects screens; it focuses on the study material and the mock exams. It reads and writes only `exam_day` and `examDate` (plus `practiceScore`, kept for the mobile app), and passes any `courses`, `projects` or `tasks` keys through untouched. Mock exam results live in `users/{uid}/exam_attempts`.
+The web app no longer has the Study Plan, Courses or Projects screens; it focuses on the study material and the mock exams. It reads and writes only `exam_day` and `examDate` (plus `practiceScore`, kept for the mobile app), and passes any `courses`, `projects` or `tasks` keys through untouched. Mock exam results live in `users/{uid}/exam_attempts`. The mobile app does not use Firebase: its content ships in the app and its progress stays on the device.
 
 Local storage uses the same shape, serialized to JSON.
 
@@ -99,6 +97,5 @@ Domain color coding (consistent across both apps):
 
 - Firebase Functions
 - Push notifications
-- In-app purchase implementation (handled by app stores)
 - Social features, leaderboards, sharing
 - Content management via Firestore (all study content is hardcoded)
