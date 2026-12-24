@@ -79,8 +79,10 @@ Future<List<Attempt>> _seed(LocalStore store, ExamBundle bundle) async {
   return drills;
 }
 
-List<int> _wrong(Question q) =>
-    [for (var i = 0; i < q.options.length; i++) if (!q.correctIndexes.contains(i)) i].take(q.select).toList();
+List<int> _wrong(Question q) => [
+  for (var i = 0; i < q.options.length; i++)
+    if (!q.correctIndexes.contains(i)) i,
+].take(q.select).toList();
 
 Future<void> _open(String shot, ExamBundle bundle, List<Attempt> drills) async {
   void tab(int i) => _find<NavigationBar>()!.onDestinationSelected!(i);
@@ -118,9 +120,7 @@ Future<void> _open(String shot, ExamBundle bundle, List<Attempt> drills) async {
 }
 
 int _length(Question q) =>
-    (q.situation?.length ?? 0) +
-    q.prompt.length +
-    q.options.fold<int>(0, (n, o) => n + o.text.length + o.why.length);
+    (q.situation?.length ?? 0) + q.prompt.length + q.options.fold<int>(0, (n, o) => n + o.text.length + o.why.length);
 
 FilledButton? _button(String label) => _find<FilledButton>((b) => b.child is Text && (b.child! as Text).data == label);
 
