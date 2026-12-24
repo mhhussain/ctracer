@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../engine/flashcards.dart';
 import '../state/exam_state.dart';
 import '../state/progress_state.dart';
 import '../widgets/common.dart';
+
+/// The public pages in site/, served by GitHub Pages. The stores need the privacy link in the app.
+const _site = 'https://mhhussain.github.io/ctracer';
 
 /// The certification being studied, progress on this phone, and app details. No account needed.
 class ProfileScreen extends StatelessWidget {
@@ -68,6 +72,14 @@ class ProfileScreen extends StatelessWidget {
             subtitle: Text('Written for ctracer from the public exam guides. They are not real exam questions.'),
           ),
           const ListTile(
+            leading: Icon(Icons.handshake_outlined),
+            title: Text('Independent study app'),
+            subtitle: Text(
+              'ctracer is not affiliated with, endorsed by or sponsored by Anthropic. '
+              'Claude and the certification names belong to Anthropic.',
+            ),
+          ),
+          const ListTile(
             leading: Icon(Icons.offline_bolt_outlined),
             title: Text('Everything is on your phone'),
             subtitle: Text('No account and no connection needed. New questions arrive with app updates.'),
@@ -95,8 +107,40 @@ class ProfileScreen extends StatelessWidget {
               }
             },
           ),
+          const _WebLink(icon: Icons.privacy_tip_outlined, title: 'Privacy policy', path: 'privacy'),
+          const _WebLink(icon: Icons.gavel_outlined, title: 'Terms of use', path: 'terms'),
+          const _WebLink(icon: Icons.help_outline, title: 'Support', path: 'support'),
         ],
       ),
     );
   }
+}
+
+/// Opens one of the public pages in the phone's browser.
+class _WebLink extends StatelessWidget {
+  const _WebLink({required this.icon, required this.title, required this.path});
+  final IconData icon;
+  final String title;
+  final String path;
+
+  Future<void> _open(BuildContext context) async {
+    final url = '$_site/$path/';
+    var opened = false;
+    try {
+      opened = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // No browser: fall through and show the address instead.
+    }
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Open $url in a browser')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    leading: Icon(icon),
+    title: Text(title),
+    trailing: const Icon(Icons.open_in_new, size: 18),
+    onTap: () => _open(context),
+  );
 }

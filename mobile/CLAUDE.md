@@ -15,7 +15,7 @@ A change to the question bank reaches users only with a new app release.
 flutter pub get
 flutter analyze
 flutter test
-dart format lib test                      # CI fails on unformatted code (page width 120)
+dart format lib test store                # CI fails on unformatted code (page width 120)
 flutter run
 ```
 
@@ -50,6 +50,14 @@ lib/
 
 Screens read state through Provider and never call SharedPreferences directly.
 Import `package:material_ui/material_ui.dart`, not `package:flutter/material.dart` (deprecated since Flutter 3.47).
+
+## Store release
+
+`store/` holds the release guide (`README.md`), the listing text, the store images and the scripts that make
+them. `store/shots/main.dart` is a second entry point that opens the app on one screen for screenshots; it is
+never part of a release. After a change to how the app looks, run the **Store screenshots** workflow on the
+branch. The privacy, terms and support pages Profile links to live in `site/` at the repo root: if the app
+starts collecting data or using the network, update them and the store privacy answers first.
 
 ## Storage
 

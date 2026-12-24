@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="icon" href="{{root}}icon.png">
+<style>
+  :root { color-scheme: light dark; --bg: #fbfcfe; --text: #1a2233; --soft: #56617a; --line: #dde3ee; --link: #0b6bb0; --mark: #ffe58a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0c1020; --text: #e8ecf6; --soft: #a3aec8; --line: #263050; --link: #6cc4f7; --mark: #6b5600; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header, main, footer { max-width: 42rem; margin: 0 auto; padding: 0 1.25rem; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; padding-top: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+  header .home { display: flex; align-items: center; gap: .6rem; margin-right: auto; font-weight: 700; color: var(--text); text-decoration: none; }
+  header img { width: 32px; height: 32px; border-radius: 7px; }
+  nav { display: flex; gap: 1.1rem; font-size: .95rem; }
+  main { padding-top: 1.5rem; padding-bottom: 2rem; overflow-wrap: anywhere; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: .5rem 0; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .4rem; }
+  p, ul { margin: .6rem 0; }
+  ul { padding-left: 1.3rem; }
+  a { color: var(--link); }
+  .soft, footer { color: var(--soft); font-size: .95rem; }
+  mark { background: var(--mark); color: inherit; padding: 0 .2em; }
+  .draft { border: 1px solid var(--line); border-left: 4px solid var(--mark); padding: .6rem .9rem; }
+  footer { border-top: 1px solid var(--line); padding-top: 1rem; padding-bottom: 2.5rem; }
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="{{root}}"><img src="{{root}}icon.png" alt="">ctracer</a>
+  <nav><a href="{{root}}support/">Support</a><a href="{{root}}privacy/">Privacy</a><a href="{{root}}terms/">Terms</a></nav>
+</header>
+<main>
+{{draft}}
+{{content}}
+</main>
+<footer>
+  ctracer is an independent study app. It is not affiliated with, endorsed by or sponsored by Anthropic. Claude and
+  the certification names belong to Anthropic.
+</footer>
+</body>
+</html>
