@@ -1,5 +1,5 @@
 name: ctracer_mobile
-description: "ctracer: Claude certification study companion (mock exams, practice drills, study material, flash cards)."
+description: "ctracer: certification study companion (study material, practice drills, flash cards)."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -34,6 +34,7 @@ dependencies:
   provider: ^6.1.6
   shared_preferences: ^2.5.6
   material_ui: ^1.14.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

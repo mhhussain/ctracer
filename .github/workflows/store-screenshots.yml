@@ -1,0 +1,106 @@
+# Retakes the App Store and Google Play screenshots from the real app on simulators and commits
+# them to the branch it runs on. Run it by hand (Actions > Store screenshots > Run workflow) on a
+# feature branch after a change to how the app looks. It does not run on pull requests.
+name: Store screenshots
+
+on:
+  workflow_dispatch:
+  push: # TEMP: while this branch is being built
+    branches: [feature/store-release]
+    paths: ['mobile/store/shots/**', '.github/workflows/store-screenshots.yml']
+
+permissions:
+  contents: read
+
+concurrency: store-screenshots-${{ github.ref }}
+
+env:
+  FLUTTER_VERSION: '3.50.4'
+
+jobs:
+  ios:
+    name: iPhone and iPad
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --simulator --debug -t store/shots/main.dart
+      - run: store/shots/ios.sh "$RUNNER_TEMP/raw"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw-ios
+          path: ${{ runner.temp }}/raw
+
+  android:
+    name: Android phone and tablets
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+        working-directory: mobile
+      - run: flutter build apk --release --target-platform android-x64 -t store/shots/main.dart
+        working-directory: mobile
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          script: cd mobile && store/shots/android.sh "$RUNNER_TEMP/raw"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw-android
+          path: ${{ runner.temp }}/raw
+
+  commit:
+    name: Add captions and commit
+    needs: [ios, android]
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: raw-*
+          path: ${{ runner.temp }}/raw
+          merge-multiple: true
+      - uses: subosito/flutter-action@v2 # TEMP: refresh the lock file
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: cd mobile && flutter pub get && dart format lib test store && git add -u . && git status --short # TEMP
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil fonts-inter
+      - run: /usr/bin/python3 mobile/store/shots/compose.py "$RUNNER_TEMP/raw" mobile/store/images
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mobile/store/images
+          git diff --cached --quiet || git commit -m 'chore: retake store screenshots'
+          git push
