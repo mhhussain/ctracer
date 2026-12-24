@@ -5,9 +5,6 @@ name: Store screenshots
 
 on:
   workflow_dispatch:
-  push: # TEMP: while this branch is being built
-    branches: [feature/store-release]
-    paths: ['mobile/store/shots/**', '.github/workflows/store-screenshots.yml']
 
 permissions:
   contents: read
@@ -103,12 +100,6 @@ jobs:
           pattern: raw-*
           path: ${{ runner.temp }}/raw
           merge-multiple: true
-      - uses: subosito/flutter-action@v2 # TEMP: refresh the lock file
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-      - run: cd mobile && flutter pub get && dart format lib test store && git add -u . && git status --short # TEMP
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil fonts-inter
       - run: /usr/bin/python3 mobile/store/shots/compose.py "$RUNNER_TEMP/raw" mobile/store/images
       - run: |
