@@ -95,7 +95,7 @@ List<int> _wrong(Question q) => [
 
 Future<void> _open(String shot, ExamBundle bundle, List<Attempt> drills) async {
   void tab(int i) => _find<NavigationBar>()!.onDestinationSelected!(i);
-  void push(Widget screen) => _state<NavigatorState>()!.push(MaterialPageRoute(builder: (_) => screen));
+  void push(Widget screen) => _states<NavigatorState>().first.push(MaterialPageRoute(builder: (_) => screen));
 
   switch (shot) {
     case 'learn':
@@ -123,6 +123,13 @@ Future<void> _open(String shot, ExamBundle bundle, List<Attempt> drills) async {
       _find<QuestionView>()!.onChanged!(qs.first.correctIndexes);
       await _until(() => _button('Check')?.onPressed != null);
       _button('Check')!.onPressed!();
+      // On a phone the right answer is below the fold, so scroll down to it. Twice, because a list
+      // only knows its full height once the end has been laid out.
+      for (var i = 0; i < 2; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        final list = _states<ScrollableState>().last.position;
+        list.jumpTo(list.maxScrollExtent);
+      }
     default:
       throw ArgumentError('Unknown screen: $shot');
   }
@@ -143,10 +150,11 @@ T? _find<T extends Widget>([bool Function(T)? test]) {
   return found;
 }
 
-T? _state<T extends State>() {
-  T? found;
+/// The mounted states of type [T], from the root down.
+List<T> _states<T extends State>() {
+  final found = <T>[];
   _walk((e) {
-    if (e is StatefulElement && e.state is T) found ??= e.state as T;
+    if (e is StatefulElement && e.state is T) found.add(e.state as T);
   });
   return found;
 }

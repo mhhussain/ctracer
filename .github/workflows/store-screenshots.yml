@@ -111,11 +111,6 @@ jobs:
       - run: cd mobile && flutter pub get && dart format lib test store && git add -u . && git status --short # TEMP
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil fonts-inter
       - run: /usr/bin/python3 mobile/store/shots/compose.py "$RUNNER_TEMP/raw" mobile/store/images
-      - run: | # TEMP: look at the public pages
-          node site/build.mjs
-          mkdir -p /tmp/s
-          for p in ./ privacy terms support; do google-chrome --headless --no-sandbox --hide-scrollbars --window-size=900,2700 --screenshot=/tmp/s/page$(echo $p | tr -d ./).png file://$PWD/site/dist/$p/index.html; done
-          mkdir -p mobile/store/images/_site && cp /tmp/s/*.png mobile/store/images/_site/
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
