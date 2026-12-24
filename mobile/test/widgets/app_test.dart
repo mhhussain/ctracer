@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:ctracer_mobile/app.dart';
 import 'package:ctracer_mobile/data/exam_repository.dart';
+import 'package:ctracer_mobile/screens/profile_screen.dart';
 import 'package:ctracer_mobile/services/local_store.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -112,5 +113,18 @@ void main() {
     await tester.tap(find.text('CCAR-P'));
     await tester.pumpAndSettle();
     expect(find.text('Your CCAR-P progress'.toUpperCase()), findsOneWidget);
+  });
+
+  testWidgets('Profile links to the privacy policy, terms and support, and says the app is independent', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    final list = find.descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable)).first;
+    for (final text in ['Independent study app', 'Privacy policy', 'Terms of use', 'Support']) {
+      await tester.scrollUntilVisible(find.text(text), 200, scrollable: list);
+      expect(find.text(text), findsOneWidget);
+    }
   });
 }

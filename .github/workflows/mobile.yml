@@ -39,6 +39,7 @@ jobs:
           node data/exams/validate.mjs
           node data/exams/export.mjs --check
           node mobile/tool/scoring_golden.mjs --check
+          node mobile/store/check.mjs
 
       - uses: subosito/flutter-action@v2
         with:
@@ -47,7 +48,7 @@ jobs:
           cache: true
 
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: dart format --output=none --set-exit-if-changed lib test store
       - run: flutter analyze
       - run: flutter test
 

@@ -19,9 +19,19 @@ env:
 
 jobs:
   ios:
-    name: iPhone and iPad
+    name: iOS ${{ matrix.device }}
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iphone-6.9
+            model: iPhone 17 Pro Max
+          - device: iphone-6.3
+            model: iPhone 17 Pro
+          - device: ipad-13
+            model: iPad Pro 13-inch (M5)
     defaults:
       run:
         working-directory: mobile
@@ -34,10 +44,10 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build ios --simulator --debug -t store/shots/main.dart
-      - run: store/shots/ios.sh "$RUNNER_TEMP/raw"
+      - run: store/shots/ios.sh "$RUNNER_TEMP/raw" ${{ matrix.device }} '${{ matrix.model }}'
       - uses: actions/upload-artifact@v4
         with:
-          name: raw-ios
+          name: raw-${{ matrix.device }}
           path: ${{ runner.temp }}/raw
 
   android:
@@ -79,7 +89,8 @@ jobs:
   commit:
     name: Add captions and commit
     needs: [ios, android]
-    if: github.ref != 'refs/heads/main'
+    # A device that failed keeps its old pictures; the others are still updated.
+    if: ${{ !cancelled() && github.ref != 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -98,6 +109,11 @@ jobs:
       - run: cd mobile && flutter pub get && dart format lib test store && git add -u . && git status --short # TEMP
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil fonts-inter
       - run: /usr/bin/python3 mobile/store/shots/compose.py "$RUNNER_TEMP/raw" mobile/store/images
+      - run: | # TEMP: look at the public pages
+          node site/build.mjs
+          mkdir -p /tmp/s
+          for p in ./ privacy terms support; do google-chrome --headless --no-sandbox --hide-scrollbars --window-size=900,2700 --screenshot=/tmp/s/page$(echo $p | tr -d ./).png file://$PWD/site/dist/$p/index.html; done
+          mkdir -p mobile/store/images/_site && cp /tmp/s/*.png mobile/store/images/_site/
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

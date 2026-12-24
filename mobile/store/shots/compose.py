@@ -62,6 +62,9 @@ def compose(raw, caption):
 def main():
     src, out = Path(sys.argv[1]), Path(sys.argv[2])
     for device, size in SIZES.items():
+        if not (src / device).is_dir():
+            print(f'{device}: no new screenshots, keeping the old ones')
+            continue
         (out / device).mkdir(parents=True, exist_ok=True)
         for n, (name, caption) in enumerate(CAPTIONS.items(), 1):
             raw = Image.open(src / device / f'{name}.png').convert('RGB')

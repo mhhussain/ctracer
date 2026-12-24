@@ -16,7 +16,8 @@ ctracer/
 ├── firebase.json          # Firebase Hosting config → web/dist
 ├── firestore.rules        # Firestore security rules (the only "backend" logic)
 ├── web/                   # Vite + React (free, public)
-└── mobile/                # Flutter companion app (paid download)
+├── site/                  # Privacy, terms and support pages (GitHub Pages)
+└── mobile/                # Flutter companion app (paid download); store release kit in mobile/store/
 ```
 
 Each app has its own CLAUDE.md with platform-specific guidance.
