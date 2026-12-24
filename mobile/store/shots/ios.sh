@@ -23,11 +23,24 @@ xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiMo
   --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
 xcrun simctl install "$udid" "$app"
 mkdir -p "$out/$name"
-# The first launch on a new simulator is slow, so it is thrown away.
-SIMCTL_CHILD_SHOT=learn xcrun simctl launch "$udid" "$bundle"
-sleep 40
+launch() { # screen, seconds to wait
+  local tmp
+  tmp=$(xcrun simctl get_app_container "$udid" "$bundle" data)/tmp
+  mkdir -p "$tmp"
+  rm -f "$tmp/ready"
+  echo "$1" > "$tmp/shot"
+  xcrun simctl launch --terminate-running-process "$udid" "$bundle"
+  for _ in $(seq "$2"); do
+    [ "$(cat "$tmp/ready" 2>/dev/null)" = "$1" ] && return 0
+    sleep 1
+  done
+  echo "The app never got to the $1 screen" >&2
+  return 1
+}
+
+# The first launch on a new simulator is slow.
+launch learn 180
 for s in "${shots[@]}"; do
-  SIMCTL_CHILD_SHOT=$s xcrun simctl launch --terminate-running-process "$udid" "$bundle"
-  sleep 12
+  launch "$s" 60
   xcrun simctl io "$udid" screenshot --type=png "$out/$name/$s.png"
 done

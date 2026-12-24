@@ -25,13 +25,14 @@ passwords, keys or `key.properties`.
    - As a person: Apple shows your legal name. Google shows your legal name and, because the app is
      paid, **your full address**.
    - As a company: both show the company. Apple needs a D-U-N-S number and a company website.
-4. **Contact email.** It is shown on the support page and on Google Play, so a separate address is a good idea.
+4. **Contact details.** The pages and listings use the name and email in `site/details.json`. Change them there and in the two listing files together. The name must match the legal name on your store accounts.
 5. **Names and trademarks.** Read the section at the end before you pay for accounts.
 
 ## 2. Publish the public pages
 
 1. Read `site/pages/terms.html` and `site/pages/privacy.html`. They are drafts, not legal advice.
-2. Fill in `site/details.json`: legal name, contact email, governing law and date.
+2. Fill in `governingLaw` in `site/details.json`: the state and country whose law the terms follow, such as
+   "the State of Example, United States". Check the date there too.
 3. On GitHub, open Settings > Pages and set Source to **GitHub Actions**.
 4. Merge to `main`, or run the **Public pages** workflow. Nothing is published while a detail is missing.
 5. Check that the privacy, terms and support pages open. Both stores check these links.

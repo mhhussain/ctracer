@@ -65,7 +65,7 @@ Tablet pictures have no captions because Google asks for no added text on large 
 |---|---|
 | App or game | App |
 | Category | Education |
-| Contact email (public) | **[contact email]** |
+| Contact email (public) | moohh91@gmail.com |
 | Website | `https://mhhussain.github.io/ctracer/` |
 | Free or paid | Paid. An app that has once been offered for free can never become paid |
 | Price | **[your price]** |

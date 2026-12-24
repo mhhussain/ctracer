@@ -71,7 +71,7 @@ ctracer is not affiliated with, endorsed by or sponsored by Anthropic. Claude an
 | Privacy Policy URL | `https://mhhussain.github.io/ctracer/privacy/` |
 | Primary category | Education |
 | Secondary category (optional) | Reference |
-| Copyright | 2027 **[your legal name]** (use the year of release) |
+| Copyright | 2027 Mohammed Hussain (use the year of release) |
 | SKU (only you see it) | `ctracer-ios` |
 | Primary language | English (U.S.) |
 | License agreement | Keep Apple's standard one. A custom one must print your address and phone number |
