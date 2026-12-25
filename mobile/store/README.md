@@ -15,11 +15,8 @@ passwords, keys or `key.properties`.
 
 ## 1. Decide first
 
-1. **App ID.** It can never change after the first upload. Today it is `com.ctracer.ctracerMobile` on
-   iOS and `com.ctracer.ctracer_mobile` on Android. An ID normally starts with a domain or name you
-   control. `io.github.mhhussain.ctracer` fits that and works on both.
-   - Android: `applicationId` in `android/app/build.gradle.kts`. Leave `namespace` as it is.
-   - iOS: open `ios/Runner.xcworkspace` in Xcode, then Runner > Signing & Capabilities > Bundle Identifier.
+1. **App ID.** It is `xyz.moohh.ctracer` on both iOS and Android, and it can never change after the first
+   upload. It is set as `applicationId` in `android/app/build.gradle.kts` and as the Bundle Identifier in Xcode.
 2. **Price.** Pick a price in each store. Avoid writing it in screenshots or the app name.
 3. **Who publishes it.** This name is public.
    - As a person: Apple shows your legal name. Google shows your legal name and, because the app is
@@ -31,8 +28,7 @@ passwords, keys or `key.properties`.
 ## 2. Publish the public pages
 
 1. Read `site/pages/terms.html` and `site/pages/privacy.html`. They are drafts, not legal advice.
-2. Fill in `governingLaw` in `site/details.json`: the state and country whose law the terms follow, such as
-   "the State of Example, United States". Check the date there too.
+2. Check the name, email, governing law and date in `site/details.json`. The pages print them.
 3. On GitHub, open Settings > Pages and set Source to **GitHub Actions**.
 4. Merge to `main`, or run the **Public pages** workflow. Nothing is published while a detail is missing.
 5. Check that the privacy, terms and support pages open. Both stores check these links.
@@ -50,7 +46,7 @@ passwords, keys or `key.properties`.
 
 You need a Mac with Xcode 26 or later.
 
-1. In App Store Connect, choose Apps > + > New App: iOS, name, language, your bundle ID, SKU.
+1. In App Store Connect, choose Apps > + > New App: iOS, name, language, bundle ID `xyz.moohh.ctracer`, SKU.
 2. In Xcode, open `ios/Runner.xcworkspace`, pick your team under Signing & Capabilities and leave
    automatic signing on.
 3. Build from `mobile/`:
@@ -91,7 +87,7 @@ You need a Mac with Xcode 26 or later.
    flutter build appbundle
    ```
 
-4. In Play Console, choose Create app: your app ID, App, **Paid**.
+4. In Play Console, choose Create app: `xyz.moohh.ctracer`, App, **Paid**.
 5. Upload `build/app/outputs/bundle/release/app-release.aab` to **Internal testing** and try it on a
    phone. Internal testers install a paid app for free.
 6. Fill in the listing, images, price and forms from [listing-google.md](listing-google.md).
