@@ -25,8 +25,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.ctracer.ctracer_mobile"
+        // The store ID, the same as on iOS. It can never change once a build is uploaded.
+        applicationId = "xyz.moohh.ctracer"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
