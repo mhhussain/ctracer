@@ -71,13 +71,15 @@ def rounded(size):
 def feature_graphic():
     w, h = 1024, 500
     img = background(w, h)
-    m = mark(420)
-    img.paste(m, (36, 40), m)
+    m = mark(400)
+    img.paste(m, (16, 50), m)
     d = ImageDraw.Draw(img)
-    d.text((450, 142), 'ctracer', font=ImageFont.truetype(str(FONTS / 'Inter-Bold.otf'), 100), fill=WHITE)
-    f = ImageFont.truetype(str(FONTS / 'Inter-Medium.otf'), 33)
-    d.text((455, 278), 'Study notes, practice drills', font=f, fill=(170, 182, 208))
-    d.text((455, 322), 'and flash cards, all offline', font=f, fill=(170, 182, 208))
+    bold = ImageFont.truetype(str(FONTS / 'Inter-Bold.otf'), 54)
+    d.text((410, 122), 'Claude Certification', font=bold, fill=WHITE)
+    d.text((410, 188), 'Tracer', font=bold, fill=WHITE)
+    f = ImageFont.truetype(str(FONTS / 'Inter-Medium.otf'), 31)
+    d.text((412, 282), 'Study notes, practice drills', font=f, fill=(170, 182, 208))
+    d.text((412, 324), 'and flash cards, all offline', font=f, fill=(170, 182, 208))
     return img
 
 

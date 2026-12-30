@@ -1,6 +1,6 @@
 # ctracer mobile
 
-Flutter companion app for ctracer, sold as a paid download: study material, practice drills
+Claude Certification Tracer, the Flutter companion app for ctracer, sold as a paid download: study material, practice drills
 and flash cards for the Claude certification exams. Everything ships inside the app, so there
 is no backend, no sign-in and no connection needed. See `CLAUDE.md` for how it is built.
 

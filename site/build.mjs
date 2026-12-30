@@ -10,6 +10,7 @@ const dist = join(here, 'dist')
 const read = (p) => readFileSync(join(here, p), 'utf8')
 const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
+const APP = 'Claude Certification Tracer'
 const GAPS = {
   legalName: 'YOUR LEGAL NAME',
   contactEmail: 'CONTACT EMAIL',
@@ -17,7 +18,7 @@ const GAPS = {
   effectiveDate: 'DATE PUBLISHED',
 }
 const PAGES = [
-  { file: 'index', out: '', title: 'ctracer' },
+  { file: 'index', out: '', title: APP },
   { file: 'privacy', out: 'privacy', title: 'Privacy policy' },
   { file: 'terms', out: 'terms', title: 'Terms of use' },
   { file: 'support', out: 'support', title: 'Support' },
@@ -43,7 +44,7 @@ for (const { file, out, title } of PAGES) {
   const root = out ? '../' : './'
   const html = layout
     .replace('{{content}}', () => read(`pages/${file}.html`))
-    .replaceAll('{{title}}', title === 'ctracer' ? title : `${title} · ctracer`)
+    .replaceAll('{{title}}', title === APP ? title : `${title} · ${APP}`)
     .replaceAll('{{root}}', root)
     .replaceAll('{{draft}}', missing.length ? '<p class="draft">Draft. The marked details are still to be filled in.</p>' : '')
     .replace(/\{\{(\w+)\}\}/g, (_, key) => value(key))

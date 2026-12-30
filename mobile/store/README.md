@@ -1,4 +1,6 @@
-# Releasing ctracer to the App Store and Google Play
+# Releasing Claude Certification Tracer to the App Store and Google Play
+
+The name under the home screen icon is **Cert Tracer**, because the full name is cut off there.
 
 Everything the stores ask for, and the order to do it in. Store rules here were read on Apple's and
 Google's own pages on December 24, 2026; both change them often.
@@ -107,23 +109,23 @@ You need a Mac with Xcode 26 or later.
 
 ## Names and trademarks
 
-This is the main risk in review.
+**Get Anthropic's written approval before you submit under this name.** "Claude" is Anthropic's product name.
+All three rules below were read on December 30, 2026.
 
-- **Anthropic** says its trademarks may be used only as it permits and in materials it approves
-  beforehand, and never in a way that suggests it endorses you. Its
-  [guidelines](https://www.anthropic.com/legal/trademark-guidelines) make no exception for study apps.
-- **Apple** (guidelines 4.1 and 5.2.1) bars another company's name or brand in an app's name or icon
-  without approval, and protected material inside an app without permission. A reviewer may ask for proof.
-- **Google** may suspend an app whose use of a trademark could confuse people about who made it, and
-  says not to imply a link that does not exist.
+- **Apple** forbids it outright. [Guideline 4.1(c)](https://developer.apple.com/app-store/review/guidelines/): "You
+  cannot use another developer's icon, brand, or product name in your app's icon or name, without approval from
+  the developer."
+- **Google** does not allow titles that could mislead people about a link to another company, in its
+  [impersonation policy](https://support.google.com/googleplay/android-developer/answer/9888374). It does not say
+  that a disclaimer fixes such a title.
+- **Anthropic** allows its trademarks "only in materials we approve beforehand", and never in a way that implies
+  it sponsors or endorses you, in its
+  [trademark guidelines](https://www.anthropic.com/legal/trademark-guidelines). They make no exception for study apps.
 
-What this release does about it: Claude and Anthropic are not in the app name, subtitle, keywords, icon
-or graphics, no Anthropic logo is used, and the listing, the app's Profile and the public pages all say that
-the app is independent. The certification names do appear in the description, inside the app and so in
-some screenshots, because buyers need to know which exams it covers.
-
-That lowers the risk but does not remove it. The safest step is written permission from Anthropic before
-launch. If a store objects, attach that permission, or describe the exams without the names.
+What keeps the rest honest: no Anthropic logo or artwork is used, the subtitle and keywords leave the names out,
+and the listing, the app's Profile and the public pages say that the app is independent. That does not replace
+the approval. With it in hand, attach it for the reviewers. Without it, choose a name that leaves Claude out, such
+as "Cert Tracer".
 
 Also check the terms you accepted if you have registered for one of these exams. Exam content is confidential,
 so nothing you saw in a real exam may go into the app.

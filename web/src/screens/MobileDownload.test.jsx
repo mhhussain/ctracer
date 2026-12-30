@@ -31,7 +31,7 @@ describe('MobileDownload', () => {
 describe('MobileAppPlug', () => {
   it('links to the app page', () => {
     wrap(<MobileAppPlug app={NONE} />)
-    expect(screen.getByText('Take ctracer with you')).toBeInTheDocument()
+    expect(screen.getByText('Claude Certification Tracer on your phone')).toBeInTheDocument()
     expect(screen.getByText(/in the app →/).closest('a')).toHaveAttribute('href', '/mobile')
   })
 })
