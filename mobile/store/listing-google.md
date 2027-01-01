@@ -8,7 +8,7 @@ Paste each block into Play Console. Limits are Google's, checked December 24, 20
 App name (30):
 
 ```text name=google-name max=30
-Claude Certification Tracer
+Cert Tracer
 ```
 
 Short description (80):
@@ -20,7 +20,7 @@ Study notes, practice drills and flash cards for AI certification exams.
 Full description (4,000):
 
 ```text name=google-description max=4000
-Claude Certification Tracer helps you prepare for Anthropic's Claude certification exams. It is an independent study app, with original questions and notes, and everything works offline.
+Cert Tracer helps you prepare for Anthropic's Claude certification exams. It is an independent study app, with original questions and notes, and everything works offline.
 
 FIVE CERTIFICATIONS IN ONE APP
 • Claude Certified Architect, Foundations and Professional
@@ -44,7 +44,7 @@ Everything is included when you buy the app. No subscription, no ads and no in-a
 PRIVATE
 No account and no tracking. Your progress stays on your device.
 
-Claude Certification Tracer is not affiliated with, endorsed by or sponsored by Anthropic. Claude and the certification names are trademarks of Anthropic, used only to say which exams the material is about. The questions are original practice questions, not real exam questions, and using the app does not guarantee that you will pass.
+Cert Tracer is not affiliated with, endorsed by or sponsored by Anthropic. Claude and the certification names are trademarks of Anthropic, used only to say which exams the material is about. The questions are original practice questions, not real exam questions, and using the app does not guarantee that you will pass.
 ```
 
 ## Images

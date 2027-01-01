@@ -1,6 +1,6 @@
 # mobile — Flutter companion app
 
-Its public name is **Claude Certification Tracer**, with **Cert Tracer** under the home screen icon, where the full name is cut off.
+Its public name is **Cert Tracer**. Keep Anthropic's product names out of the app name, subtitle, keywords and icon.
 The web app, the repo and the app ID keep the name ctracer.
 
 A paid companion to the web app with four tabs: Learn (each domain's reading material),

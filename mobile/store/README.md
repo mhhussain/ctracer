@@ -1,6 +1,4 @@
-# Releasing Claude Certification Tracer to the App Store and Google Play
-
-The name under the home screen icon is **Cert Tracer**, because the full name is cut off there.
+# Releasing Cert Tracer to the App Store and Google Play
 
 Everything the stores ask for, and the order to do it in. Store rules here were read on Apple's and
 Google's own pages on December 24, 2026; both change them often.
@@ -46,19 +44,24 @@ passwords, keys or `key.properties`.
 
 ## 4. App Store
 
-You need a Mac with Xcode 26 or later.
+You need a Mac with Xcode 26 or later and Flutter 3.50.4 or later (`flutter --version`). The app does not use CocoaPods.
 
-1. In App Store Connect, choose Apps > + > New App: iOS, name, language, bundle ID `xyz.moohh.ctracer`, SKU.
-2. In Xcode, open `ios/Runner.xcworkspace`, pick your team under Signing & Capabilities and leave
-   automatic signing on.
-3. Build from `mobile/`:
+1. In App Store Connect, choose Apps > + > New App: iOS, name **Cert Tracer**, language, bundle ID
+   `xyz.moohh.ctracer`, SKU.
+2. Get the code ready from `mobile/`. Run this after every pull, because Xcode needs the files it makes:
 
    ```bash
    flutter pub get
-   flutter build ipa
+   flutter build ios --config-only --release
    ```
 
-4. Upload `build/ios/ipa/*.ipa` with Apple's Transporter app, or use Xcode > Window > Organizer.
+3. Open `ios/Runner.xcworkspace` in Xcode, not `Runner.xcodeproj`. Under Runner > Signing & Capabilities, pick
+   your team and leave automatic signing on.
+4. Set the device to **Any iOS Device (arm64)**, choose Product > Archive, then Distribute App > TestFlight &
+   App Store. Or run `flutter build ipa` and upload `build/ios/ipa/*.ipa` with Apple's Transporter app.
+
+   If Xcode says a module such as `shared_preferences_foundation` is not found, close Xcode, run `flutter clean`
+   and step 2 again, then reopen the workspace.
 5. Install the build through TestFlight and try it on a real iPhone, and an iPad if you can.
 6. Fill in the listing, images, privacy, age rating and other answers from [listing-apple.md](listing-apple.md).
 7. Set the price and the countries. For the EU, answer the trader question first.
@@ -109,23 +112,19 @@ You need a Mac with Xcode 26 or later.
 
 ## Names and trademarks
 
-**Get Anthropic's written approval before you submit under this name.** "Claude" is Anthropic's product name.
-All three rules below were read on December 30, 2026.
+The app is called **Cert Tracer**. Keep "Claude" and "Anthropic" out of the name, subtitle, keywords and icon.
+The rules below were read on December 30, 2026.
 
-- **Apple** forbids it outright. [Guideline 4.1(c)](https://developer.apple.com/app-store/review/guidelines/): "You
-  cannot use another developer's icon, brand, or product name in your app's icon or name, without approval from
-  the developer."
-- **Google** does not allow titles that could mislead people about a link to another company, in its
-  [impersonation policy](https://support.google.com/googleplay/android-developer/answer/9888374). It does not say
-  that a disclaimer fixes such a title.
-- **Anthropic** allows its trademarks "only in materials we approve beforehand", and never in a way that implies
-  it sponsors or endorses you, in its
-  [trademark guidelines](https://www.anthropic.com/legal/trademark-guidelines). They make no exception for study apps.
+- **Apple**, [guideline 4.1(c)](https://developer.apple.com/app-store/review/guidelines/): another developer's brand
+  or product name cannot be in your app's name or icon without that developer's approval.
+- **Google**, [impersonation policy](https://support.google.com/googleplay/android-developer/answer/9888374): a
+  title cannot mislead people about a link to another company.
+- **Anthropic**, [trademark guidelines](https://www.anthropic.com/legal/trademark-guidelines): its trademarks may be
+  used "only in materials we approve beforehand", and never in a way that implies it sponsors or endorses you.
 
-What keeps the rest honest: no Anthropic logo or artwork is used, the subtitle and keywords leave the names out,
-and the listing, the app's Profile and the public pages say that the app is independent. That does not replace
-the approval. With it in hand, attach it for the reviewers. Without it, choose a name that leaves Claude out, such
-as "Cert Tracer".
+The description, the app and the public pages still name the certifications, because people need to know which
+exams the material covers. They also say that the app is independent, and no Anthropic logo or artwork is used.
+A reviewer can still ask about those mentions; the review notes in [listing-apple.md](listing-apple.md) explain them.
 
 Also check the terms you accepted if you have registered for one of these exams. Exam content is confidential,
 so nothing you saw in a real exam may go into the app.

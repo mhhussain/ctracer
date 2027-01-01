@@ -69,15 +69,13 @@ class ProfileScreen extends StatelessWidget {
           const ListTile(
             leading: Icon(Icons.info_outline),
             title: Text('Practice questions are original'),
-            subtitle: Text(
-              'Written for Claude Certification Tracer from the public exam guides. They are not real exam questions.',
-            ),
+            subtitle: Text('Written for Cert Tracer from the public exam guides. They are not real exam questions.'),
           ),
           const ListTile(
             leading: Icon(Icons.handshake_outlined),
             title: Text('Independent study app'),
             subtitle: Text(
-              'Claude Certification Tracer is not affiliated with, endorsed by or sponsored by Anthropic. '
+              'Cert Tracer is not affiliated with, endorsed by or sponsored by Anthropic. '
               'Claude and the certification names belong to Anthropic.',
             ),
           ),
