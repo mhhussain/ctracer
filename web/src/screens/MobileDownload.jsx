@@ -7,7 +7,7 @@ export default function MobileDownload({ app = MOBILE_APP }) {
   return (
     <div className="screen">
       <Card className="app-hero">
-        <div className="hero-eyebrow">Claude Certification Tracer for iOS and Android</div>
+        <div className="hero-eyebrow">Cert Tracer for iOS and Android</div>
         <h2 className="hero-title">Study anywhere, even offline</h2>
         <p className="app-lead">
           The app carries every certification on this site: the domain reading material, practice drills from the

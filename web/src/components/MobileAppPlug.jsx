@@ -28,7 +28,7 @@ export default function MobileAppPlug({ app = MOBILE_APP }) {
   return (
     <Card className="dash-app">
       <div className="card-head">
-        <h3>Claude Certification Tracer on your phone</h3>
+        <h3>Cert Tracer on your phone</h3>
         {app.price ? <Pill tone="accent">{app.price}</Pill> : <Pill tone="neutral" dim>iOS · Android</Pill>}
       </div>
       <p className="app-lead">

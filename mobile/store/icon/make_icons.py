@@ -74,12 +74,11 @@ def feature_graphic():
     m = mark(400)
     img.paste(m, (16, 50), m)
     d = ImageDraw.Draw(img)
-    bold = ImageFont.truetype(str(FONTS / 'Inter-Bold.otf'), 54)
-    d.text((410, 122), 'Claude Certification', font=bold, fill=WHITE)
-    d.text((410, 188), 'Tracer', font=bold, fill=WHITE)
+    bold = ImageFont.truetype(str(FONTS / 'Inter-Bold.otf'), 88)
+    d.text((408, 138), 'Cert Tracer', font=bold, fill=WHITE)
     f = ImageFont.truetype(str(FONTS / 'Inter-Medium.otf'), 31)
-    d.text((412, 282), 'Study notes, practice drills', font=f, fill=(170, 182, 208))
-    d.text((412, 324), 'and flash cards, all offline', font=f, fill=(170, 182, 208))
+    d.text((412, 264), 'Study notes, practice drills', font=f, fill=(170, 182, 208))
+    d.text((412, 306), 'and flash cards, all offline', font=f, fill=(170, 182, 208))
     return img
 
 

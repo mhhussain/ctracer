@@ -67,6 +67,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          # Keep Gradle's downloads between runs, so a build rarely has to ask Maven Central.
+          cache: gradle
+          cache-dependency-path: |
+            mobile/android/**/*.gradle.kts
+            mobile/android/gradle/wrapper/gradle-wrapper.properties
 
       - uses: subosito/flutter-action@v2
         with:
@@ -74,9 +79,20 @@ jobs:
           channel: stable
           cache: true
 
-
       - run: flutter pub get
-      - run: flutter build apk --release
+
+      # Maven Central sometimes turns GitHub's shared runners away (HTTP 429). Wait and try again then;
+      # any other failure stops the job at once.
+      - name: flutter build apk --release
+        run: |
+          set -o pipefail
+          for wait in 60 180 0; do
+            flutter build apk --release 2>&1 | tee "$RUNNER_TEMP/build.log" && exit 0
+            grep -qE 'status code (429|50[0-9])' "$RUNNER_TEMP/build.log" || exit 1
+            [ "$wait" = 0 ] && exit 1
+            echo "::warning::A package server refused the download. Trying again in $wait seconds."
+            sleep "$wait"
+          done
 
       - uses: actions/upload-artifact@v4
         with:
@@ -100,6 +116,16 @@ jobs:
           channel: stable
           cache: true
 
-
       - run: flutter pub get
-      - run: flutter build ios --release --no-codesign
+
+      # Archive the way Xcode's Product > Archive does, from the committed project. `flutter build ios`
+      # quietly upgrades an old project first, which hid a project that Xcode itself could not build.
+      - run: flutter build ios --config-only --release --no-codesign
+      - name: The committed Xcode project is up to date
+        run: git diff --exit-code -- ios
+      - name: Archive in Xcode
+        working-directory: mobile/ios
+        run: |
+          xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO archive

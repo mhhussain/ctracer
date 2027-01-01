@@ -10,7 +10,7 @@ const dist = join(here, 'dist')
 const read = (p) => readFileSync(join(here, p), 'utf8')
 const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
-const APP = 'Claude Certification Tracer'
+const APP = 'Cert Tracer'
 const GAPS = {
   legalName: 'YOUR LEGAL NAME',
   contactEmail: 'CONTACT EMAIL',
