@@ -31,7 +31,7 @@ class _CtracerAppState extends State<CtracerApp> {
       ChangeNotifierProvider.value(value: progress),
     ],
     child: MaterialApp(
-      title: 'ctracer',
+      title: 'Claude Certification Tracer',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

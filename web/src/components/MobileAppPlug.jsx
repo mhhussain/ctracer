@@ -28,11 +28,11 @@ export default function MobileAppPlug({ app = MOBILE_APP }) {
   return (
     <Card className="dash-app">
       <div className="card-head">
-        <h3>Take ctracer with you</h3>
+        <h3>Claude Certification Tracer on your phone</h3>
         {app.price ? <Pill tone="accent">{app.price}</Pill> : <Pill tone="neutral" dim>iOS · Android</Pill>}
       </div>
       <p className="app-lead">
-        The ctracer app has every exam's study material offline, plus practice drills and flash cards for the minutes in between.
+        The mobile app has every exam's study material offline, plus practice drills and flash cards for the minutes in between.
       </p>
       <div className="app-feature-row">
         {MOBILE_APP_FEATURES.map((f) => (

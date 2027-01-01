@@ -1,5 +1,8 @@
 # mobile — Flutter companion app
 
+Its public name is **Claude Certification Tracer**, with **Cert Tracer** under the home screen icon, where the full name is cut off.
+The web app, the repo and the app ID keep the name ctracer.
+
 A paid companion to the web app with four tabs: Learn (each domain's reading material),
 Practice (drills, where you pick how many questions), Cards (flash cards) and Profile. It covers
 every exam in `data/exams/registry.mjs` and is fully offline: questions ship inside the app, there
