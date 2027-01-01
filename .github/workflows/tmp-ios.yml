@@ -1,0 +1,57 @@
+name: Temporary iOS migration
+on:
+  push:
+    branches: [fix/testflight-build]
+    paths: ['.github/workflows/tmp-ios.yml']
+jobs:
+  reproduce:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        way: [project-after-pub-get, workspace-after-pod-install]
+    defaults: {run: {working-directory: mobile}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: 67a7c86}
+      - uses: subosito/flutter-action@v2
+        with: {flutter-version: '3.50.4', channel: stable, cache: true}
+      - run: flutter pub get
+      - if: matrix.way == 'project-after-pub-get'
+        run: |
+          cd ios; git status --short; ls Flutter Flutter/ephemeral || true
+          xcodebuild -project Runner.xcodeproj -scheme Runner -configuration Release -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO build 2>&1 | tee $RUNNER_TEMP/log | tail -5 || true
+          grep -nE "error:|not found" $RUNNER_TEMP/log | head -20
+      - if: matrix.way == 'workspace-after-pod-install'
+        run: |
+          cd ios; pod install; git status --short
+          xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO build 2>&1 | tee $RUNNER_TEMP/log | tail -5 || true
+          grep -nE "error:|not found" $RUNNER_TEMP/log | head -20
+  migrate:
+    runs-on: macos-latest
+    permissions: {contents: write}
+    defaults: {run: {working-directory: mobile}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: {flutter-version: '3.50.4', channel: stable, cache: true}
+      - run: flutter pub get
+      - run: |
+          (cd ios && pod deintegrate)
+          rm -rf ios/Podfile ios/Podfile.lock ios/Pods
+          sed -i '' '/Pods-Runner/d' ios/Flutter/Debug.xcconfig ios/Flutter/Release.xcconfig
+          python3 - <<'P'
+          import re
+          p='ios/Runner.xcworkspace/contents.xcworkspacedata'
+          s=open(p).read()
+          s=re.sub(r'   <FileRef\s+location = "group:Pods/Pods.xcodeproj">\s+</FileRef>\n','',s)
+          open(p,'w').write(s)
+          P
+      - run: flutter build ios --release --no-codesign
+      - run: |
+          git status --short
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add ios
+          git commit -m 'fix: build the iOS app with Swift packages only'
+          git push
